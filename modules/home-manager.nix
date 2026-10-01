@@ -284,6 +284,8 @@
 
 
     # === Cursor ===
+    xdg.configFile."mimeapps.list".force = true;
+
     home.pointerCursor = {
       enable = true;
       name = "Adwaita";
