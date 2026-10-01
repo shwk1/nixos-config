@@ -72,130 +72,77 @@
 
       "logo": {
         "source": "nixos",
+        "color": {
+          "1": "blue",
+          "2": "cyan"
+        },
         "padding": {
-          "right": 4
+          "right": 3
         }
       },
       "display": {
-        "separator": "  ",
-        "key": {
-          "width": 12
+        "separator": " 󰄾 ",
+        "color": {
+          "separator": "bright_black"
         }
       },
 
       "modules": [
-        "title",
-
         {
-          "type": "separator",
-          "string": "────────────────────────────────────────────────────────────"
-        },
-
-        {
-          "type": "os",
-          "key": "󰣇 OS",
-          "keyColor": "cyan"
-        },
-        {
-          "type": "kernel",
-          "key": " Kernel",
-          "keyColor": "cyan"
-        },
-        {
-          "type": "wm",
-          "key": "󰖯 WM",
-          "keyColor": "cyan"
-        },
-        {
-          "type": "de",
-          "key": "󰧨 DE",
-          "keyColor": "cyan"
-        },
-        {
-          "type": "terminal",
-          "key": " Term",
-          "keyColor": "cyan"
-        },
-
-        {
-          "type": "separator",
-          "string": "────────────────────────────────────────────────────────────"
-        },
-
-        {
-          "type": "cpu",
-          "key": "󰍛 CPU",
-          "keyColor": "cyan"
-        },
-        {
-          "type": "gpu",
-          "key": "󰍛 GPU",
-          "keyColor": "cyan"
-        },
-
-        {
-          "type": "temperature",
-          "key": " CPU Temp",
-          "sensor": "cpu",
-          "keyColor": "cyan"
-        },
-        {
-          "type": "temperature",
-          "key": "󰍛 GPU Temp",
-          "sensor": "gpu",
-          "keyColor": "cyan"
-        },
-
-        {
-          "type": "memory",
-          "key": "󰑭 RAM",
-          "keyColor": "cyan",
-          "format": "{used} / {total} ({percentage})"
-        },
-
-        {
-          "type": "disk",
-          "key": " Disk",
-          "keyColor": "cyan",
-          "folders": [ "/" ],
-          "bar": {
-            "width": 12
+          "type": "title",
+          "color": {
+            "user": "blue",
+            "at": "bright_black",
+            "host": "cyan"
           }
         },
+        {
+          "type": "separator",
+          "string": "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+        },
+
+        { "type": "os", "key": "󰣇 OS         ", "keyColor": "cyan" },
+        { "type": "host", "key": "󰌢 Host       ", "keyColor": "cyan" },
+        { "type": "kernel", "key": " Kernel     ", "keyColor": "cyan" },
+        { "type": "uptime", "key": "󰅐 Uptime     ", "keyColor": "cyan" },
+        { "type": "packages", "key": "󰏖 Packages   ", "keyColor": "cyan" },
 
         {
           "type": "separator",
-          "string": "────────────────────────────────────────────────────────────"
+          "string": "────────────────────────────────────────────────"
+        },
+
+        { "type": "de", "key": "󰧨 Desktop    ", "keyColor": "blue" },
+        { "type": "wm", "key": "󰖯 WM         ", "keyColor": "blue" },
+        { "type": "terminal", "key": " Terminal   ", "keyColor": "blue" },
+        { "type": "shell", "key": " Shell      ", "keyColor": "blue" },
+        { "type": "display", "key": "󰍹 Display    ", "keyColor": "blue" },
+
+        {
+          "type": "separator",
+          "string": "────────────────────────────────────────────────"
+        },
+
+        { "type": "cpu", "key": "󰍛 CPU        ", "keyColor": "cyan", "temp": true },
+        { "type": "gpu", "key": "󰢮 GPU        ", "keyColor": "cyan", "temp": true },
+        { "type": "memory", "key": "󰑭 Memory     ", "keyColor": "cyan", "format": "{used} / {total} ({percentage})" },
+        { "type": "swap", "key": "󰓡 Swap       ", "keyColor": "cyan", "format": "{used} / {total} ({percentage})" },
+        { "type": "disk", "key": " Disk (/)   ", "keyColor": "cyan", "folders": ["/"] },
+        { "type": "disk", "key": " Data       ", "keyColor": "cyan", "folders": ["/mnt/data"] },
+        { "type": "battery", "key": "󰁹 Battery    ", "keyColor": "cyan" },
+
+        {
+          "type": "separator",
+          "string": "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
         },
 
         {
-          "type": "battery",
-          "key": "󰁹 Battery",
-          "keyColor": "cyan"
-        },
-        {
-          "type": "uptime",
-          "key": "󰅐 Uptime",
-          "keyColor": "cyan"
-        },
-        {
-          "type": "packages",
-          "key": "󰏖 Pkgs",
-          "keyColor": "cyan"
-        },
-        {
-          "type": "shell",
-          "key": " Shell",
-          "keyColor": "cyan"
-        },
-        {
-          "type": "display",
-          "key": "󰍹 Display",
-          "keyColor": "cyan"
+          "type": "colors",
+          "symbol": "circle",
+          "paddingLeft": 2
         }
       ]
     }
-
     '';
 
 
