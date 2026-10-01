@@ -26,6 +26,14 @@
   programs.plasma = {
     enable = true;
 
+    workspace = {
+      iconTheme = "Papirus-Dark";
+      cursor = {
+        theme = "Bibata-Modern-Ice";
+        size = 24;
+      };
+    };
+
     kwin = {
       virtualDesktops = {
         rows = 1;

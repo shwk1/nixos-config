@@ -19,9 +19,14 @@
   home-manager.users.shwki = { config, pkgs, lib, ... }: {
     imports = [./plasma.nix ];
     home.stateVersion = "25.11";
-    home.packages = with pkgs; [
-      eza
-      kdePackages.qtstyleplugin-kvantum
+    home.packages = with pkgs;
+      [
+        eza
+        bibata-cursors
+        papirus-nord
+        nordzy-icon-theme
+        nordzy-cursor-theme
+        kdePackages.qtstyleplugin-kvantum
       libsForQt5.qtstyleplugin-kvantum
       supergfxctl-plasmoid
     ];
@@ -284,15 +289,7 @@
 
 
 
-    # === Cursor ===
+    # === Config Fixes ===
     xdg.configFile."mimeapps.list".force = true;
-
-    home.pointerCursor = {
-      enable = true;
-      name = "Adwaita";
-      package = pkgs.adwaita-icon-theme;
-      size = 24;
-      gtk.enable = true;
-    };
   };
 }
