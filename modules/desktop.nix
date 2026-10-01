@@ -1,0 +1,64 @@
+{ config, pkgs, lib,  ... }:
+
+{
+  # ============================================================================
+  # KDE Plasma 6 + SDDM
+  # ============================================================================
+  services.displayManager.sddm = {
+    enable = true;
+    wayland.enable =  true;
+  };
+
+  services.desktopManager.plasma6.enable = true;
+  services.displayManager.defaultSession = lib.mkForce "plasma";
+
+  services.xserver = {
+    enable = true;
+    xkb.layout = "us";
+    xkb.variant = "altgr-intl";
+  };
+
+  environment.systemPackages = with pkgs; [
+    kdePackages.xdg-desktop-portal-kde
+    (pkgs.sddm-astronaut.override {
+      themeConfig = {
+        MainColor = "#1a1b26";
+        AccentColor = "#7aa2f7";
+        Background = "${./wallpapers/wallhaven-4l88or_1920x1200.png}";
+      };
+    })
+  ];
+
+  xdg.portal = {
+    enable = true;
+    xdgOpenUsePortal = true;
+    extraPortals = [
+      pkgs.kdePackages.xdg-desktop-portal-kde
+      pkgs.xdg-desktop-portal-gtk
+    ];
+    config.common.default = "kde";
+
+  };
+
+  # ============================================================================
+  # Services & Connectivity
+  # ============================================================================
+  hardware.bluetooth = {
+    enable = true;
+    powerOnBoot = true;
+  };
+
+
+
+  environment.sessionVariables = {
+    NIXOS_OZONE_WL = "1";
+    MOZ_ENABLE_WAYLAND = "1";
+    ELECTRON_OZONE_PLATFORM_HINT = "auto";
+  };
+
+  services.printing.enable = true;
+  services.fstrim.enable = true;
+  services.fwupd.enable = true;
+  services.flatpak.enable = true;
+  #services.cloudflare-warp.enable = true;
+}

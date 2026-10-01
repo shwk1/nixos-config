@@ -1,0 +1,39 @@
+{ config, pkgs, lib, ...}: {
+  stylix = {
+    enable = true;
+    image = ./wallpapers/wallhaven-4l88or_1920x1200.png ;
+    base16Scheme = "${pkgs.base16-schemes}/share/themes/catppuccin-mocha.yaml";
+
+    polarity = "dark";
+
+    opacity = {
+      applications = 1.0;
+      terminal = 0.85;
+      desktop = 0.85;
+      popups = 1.0;
+    };
+
+    fonts = {
+      monospace = {
+        package = pkgs.nerd-fonts.jetbrains-mono;
+        name = "JetBrainsMono Nerd Font";
+      };
+      serif = {
+        package = pkgs.noto-fonts;
+        name = "Noto Serif";
+      };
+
+      sansSerif = {
+        package = pkgs.dejavu_fonts;
+        name = "DejaVu Sans";
+      };
+
+      sizes = {
+        applications = 10;
+        terminal = 11;
+        desktop = 10;
+        popups = 10;
+      };
+    };
+  };
+}
