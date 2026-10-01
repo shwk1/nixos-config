@@ -1,7 +1,7 @@
 { config, pkgs, lib, ...}: {
   stylix = {
     enable = true;
-    image = ./wallpapers/wallhaven-4l88or_1920x1200.png ;
+    image = ./wallpapers/wallhaven-1jv6qw_2560x1440.png ;
     base16Scheme = "${pkgs.base16-schemes}/share/themes/nord.yaml";
 
     polarity = "dark";

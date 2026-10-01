@@ -87,9 +87,9 @@
           }
 
           # Sensores circulares de recursos (Estilo HUD cyberpunk de la referencia)
-          "org.kde.plasma.systemmonitor.cpugraph"
           "org.kde.plasma.systemmonitor.cpu"
           "org.kde.plasma.systemmonitor.memory"
+          "org.kde.plasma.systemmonitor.diskusage"
           "org.kde.plasma.systemmonitor.net"
 
           # Separador elástico central (empuja todo el estado hacia la derecha)
