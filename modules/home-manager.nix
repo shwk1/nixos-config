@@ -39,16 +39,22 @@
     };
 
 
-    # === TERMINAL  ===
+    # === TERMINAL (Monochrome Cyberpunk / My Rice) ===
     programs.kitty = {
       enable = true;
       settings = {
-        background_opacity = pkgs.lib.mkForce "0.85";
+        background = "#000000";
+        foreground = "#ffffff";
+        background_opacity = pkgs.lib.mkForce "0.80";
+        background_blur = 5;
         dynamic_background_opacity = "yes";
         confirm_os_window_close = 0;
         font_family = "JetBrains Mono Nerd Font";
         font_size = 11;
-        include = "~/.cache/wal/colors-kitty.conf";
+        cursor_shape = "beam";
+        cursor_blink_interval = "0.5";
+        window_padding_width = 10;
+        hide_window_decorations = "yes";
       };
     };
 
