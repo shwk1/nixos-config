@@ -97,7 +97,7 @@
 
         if [ -d "$USB_ROOT" ]; then
           mkdir -p "$TARGET_DIR"
-          cp -r /home/shwki/nixos-config/* "$TARGET_DIR/"
+          ${pkgs.rsync}/bin/rsync -av --delete /home/shwki/nixos-config/ "$TARGET_DIR/"
           echo "Backup created successfully at: $TARGET_DIR"
         else
           echo "USB Drive (NIX_BACKUPS) not found."

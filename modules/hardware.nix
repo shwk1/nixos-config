@@ -58,4 +58,13 @@
 
   # Thunderbolt / USB4 support
   services.hardware.bolt.enable = true;
+
+  # ============================================================================
+  # 3. BTRFS MAINTENANCE
+  # ============================================================================
+  services.btrfs.autoScrub = {
+    enable = true;
+    interval = "monthly";
+    fileSystems = [ "/" "/mnt/data" ];
+  };
 }
