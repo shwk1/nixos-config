@@ -2,9 +2,15 @@
   stylix = {
     enable = true;
     image = ./wallpapers/wallhaven-4l88or_1920x1200.png ;
-    base16Scheme = "${pkgs.base16-schemes}/share/themes/catppuccin-mocha.yaml";
+    base16Scheme = "${pkgs.base16-schemes}/share/themes/nord.yaml";
 
     polarity = "dark";
+
+    cursor = {
+      package = pkgs.bibata-cursors;
+      name = "Bibata-Modern-Ice";
+      size = 24;
+    };
 
     opacity = {
       applications = 1.0;

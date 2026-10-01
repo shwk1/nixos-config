@@ -25,8 +25,8 @@
     kdePackages.xdg-desktop-portal-kde
     (pkgs.sddm-astronaut.override {
       themeConfig = {
-        MainColor = "#1a1b26";
-        AccentColor = "#7aa2f7";
+        MainColor = "#2e3440";
+        AccentColor = "#88c0d0";
         Background = "${./wallpapers/wallhaven-4l88or_1920x1200.png}";
       };
     })
