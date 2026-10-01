@@ -44,6 +44,11 @@
     "mt7921e"
   ];
 
+  # Prevenir congelamiento de enlaces PCIe / ahorro agresivo en tarjeta MediaTek MT7922
+  boot.extraModprobeConfig = ''
+    options mt7921e disable_aspm=y
+  '';
+
   boot.initrd.availableKernelModules = [
     "snd_usb_audio"
     "uas"

@@ -12,6 +12,9 @@
   services.desktopManager.plasma6.enable = true;
   services.displayManager.defaultSession = lib.mkForce "plasma";
 
+  # KDE Connect (integración con smartphone y apertura automática de puertos)
+  programs.kdeconnect.enable = true;
+
   services.xserver = {
     enable = true;
     xkb.layout = "us";

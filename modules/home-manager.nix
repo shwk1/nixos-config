@@ -224,7 +224,8 @@
       shellAliases = {
         l = "eza -lh --icons=auto";
         ls = "eza -1 --icons=auto";
-        cleargb = "sudo nix-collect-garbage -d";
+        rebuild = "nh os switch /home/shwki/nixos-config";
+        cleargb = "nh clean all";
       };
     };
 

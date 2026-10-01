@@ -27,6 +27,9 @@
   };
   time.timeZone = "America/Santiago";
 
+  # === Compatibilidad de Binarios Externos (LSP, VSCode, NodeJS) ===
+  programs.nix-ld.enable = true;
+
   programs.xwayland.enable = true;
 
   services.tailscale.enable = true;
@@ -80,14 +83,22 @@
   environment.shellAliases = {
     l = "eza -lh --icons=auto";
     ls = "eza -1 --icons=auto";
-    rebuild = ''sudo nixos-rebuild switch --flake ~/nixos-config#nixos --show-trace'';
-    cleargb = "sudo nix-collect-garbage -d && sudo nix-store --optimize";
+    rebuild = "nh os switch /home/shwki/nixos-config";
+    cleargb = "nh clean all";
+  };
+
+  # === Nix Helper (nh) CLI ===
+  programs.nh = {
+    enable = true;
+    clean = {
+      enable = true;
+      extraArgs = "--keep-since 7d --keep 5";
+    };
+    flake = "/home/shwki/nixos-config";
   };
 
   # === Automatic Garbage Collection & Store Optimisation ===
-  nix.gc.automatic = true;
-  nix.gc.dates = "weekly";
-  nix.gc.options = "--delete-older-than 7d";
+  nix.gc.automatic = false; # Gestionado por programs.nh.clean
   nix.optimise.automatic = true;
 
   # === Auto Process Tuning for Gaming and Desktop (Ananicy) ===
