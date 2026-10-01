@@ -16,9 +16,12 @@
   xdg.dataFile."plasma/plasmoids/luisbocanegra.panelcolorizer".source =
     "${inputs.plasma-panel-colorizer}/package";
 
-  # Declarar ambos presets en la ruta oficial donde los busca Panel Colorizer
+  # Declarar presets y configuración global de Panel Colorizer
+  xdg.configFile."panel-colorizer/settings.json".source = ./config/settings.json;
   xdg.configFile."panel-colorizer/presets/Main Setup/settings.json".source = ./config/presets/Main_Setup/settings.json;
+  xdg.configFile."panel-colorizer/presets/Main Setup/preview.png".source = ./config/presets/Main_Setup/preview.png;
   xdg.configFile."panel-colorizer/presets/Main Blur/settings.json".source = ./config/presets/Main_Blur/settings.json;
+  xdg.configFile."panel-colorizer/presets/Main Blur/preview.png".source = ./config/presets/Main_Blur/preview.png;
 
   # ============================================================================
   # CONFIGURACIÓN DE KDE PLASMA
@@ -63,7 +66,7 @@
     # ==========================================================================
     panels = [
       # ------------------------------------------------------------------------
-      # 1. PANEL SUPERIOR (Status Bar con Píldoras / Islas)
+      # 1. PANEL SUPERIOR (Status Bar con Píldoras / Islas y Sensores HUD)
       # ------------------------------------------------------------------------
       {
         location = "top";
@@ -82,6 +85,12 @@
               icon = "nix-snowflake";
             };
           }
+
+          # Sensores circulares de recursos (Estilo HUD cyberpunk de la referencia)
+          "org.kde.plasma.systemmonitor.cpugraph"
+          "org.kde.plasma.systemmonitor.cpu"
+          "org.kde.plasma.systemmonitor.memory"
+          "org.kde.plasma.systemmonitor.net"
 
           # Separador elástico central (empuja todo el estado hacia la derecha)
           "org.kde.plasma.panelspacer"
@@ -153,14 +162,22 @@
     ];
 
     # ==========================================================================
-    # AJUSTES DE KWIN ESTABLES
+    # AJUSTES DE KWIN ESTABLES & FORCE BLUR
     # ==========================================================================
     configFile = {
       "kdeglobals"."KDE"."SingleClick" = false;
       "kwinrc"."Compositing"."LatencyPolicy" = "Low";
 
-      # Desenfoque nativo estable de KWin (sin plugins C++ externos)
+      # Desenfoque esmerilado monocromático estilo My Rice
       "kwinrc"."Plugins"."blurEnabled" = true;
+      "kwinrc"."Plugins"."forceblurEnabled" = true;
+      "kwinrc"."Effect-forceblur"."blurMatching" = true;
+      "kwinrc"."Effect-forceblur"."blurStrength" = 4;
+      "kwinrc"."Effect-forceblur"."noiseStrength" = 5;
+      "kwinrc"."Effect-forceblur"."brightness" = 25;
+      "kwinrc"."Effect-forceblur"."saturation" = 0;
+      "kwinrc"."Effect-forceblur"."contrast" = 105;
+      "kwinrc"."Effect-forceblur"."classes" = "zen,kitty,konsole";
     };
   };
 }
