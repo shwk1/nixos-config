@@ -12,7 +12,7 @@
 
   # Demonio para conmutación de GPU (supergfxd)
   services.supergfxd.enable = false; # Desactivado por conflicto con RTX serie 50 en modo Dedicated MUX
-  systemd.services.supergfxd.path = [ pkgs.pciutils ];
+  # systemd.services.supergfxd.path = [ pkgs.pciutils ];
 
   # Evitar conflictos de perfiles de energía
   services.power-profiles-daemon.enable = false;
