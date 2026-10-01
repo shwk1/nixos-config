@@ -73,6 +73,7 @@
     #=== Audio ===
     easyeffects
     wireplumber
+    nicotine-plus
 
     #=== Others ===
     w3m
