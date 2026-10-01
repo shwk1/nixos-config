@@ -27,7 +27,7 @@
       themeConfig = {
         MainColor = "#2e3440";
         AccentColor = "#88c0d0";
-        Background = "${./wallpapers/wallhaven-4l88or_1920x1200.png}";
+        Background = "${./wallpapers/wallhaven-1jv6qw_2560x1440.png}";
       };
     })
   ];
