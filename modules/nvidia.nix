@@ -32,12 +32,18 @@ in
       finegrained = false;
     };
 
-    dynamicBoost.enable = true;
+    # Desactivado: El control térmico y TDP en ASUS ROG lo gestiona el EC/firmware vía asusd.
+    # nvidia-powerd falla y satura el bus con errores de SBIOS en este chasis.
+    dynamicBoost.enable = false;
 
+    # PRIME Offload: Desactivado porque el MUX Switch físico del portátil está configurado
+    # en modo Dedicated (AsusMuxDgpu). En este modo, todas las pantallas (eDP y HDMI) están
+    # conectadas exclusivamente a la GPU NVIDIA RTX 5070 Ti. Forzar offload confunde a
+    # Xwayland haciéndole creer que la AMD iGPU (sin pantallas conectadas) es la primaria.
     prime = {
       offload = {
-        enable = true;
-        enableOffloadCmd = true;
+        enable = false;
+        enableOffloadCmd = false;
       };
 
       amdgpuBusId = "PCI:106:0:0";

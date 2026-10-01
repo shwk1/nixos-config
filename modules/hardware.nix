@@ -42,7 +42,6 @@
   environment.systemPackages = [ pkgs.ethtool ];
 
   services.udev.extraRules = ''
-    ACTION=="add", SUBSYSTEM=="pci", ATTR{power/control}="on"
     ACTION=="add", SUBSYSTEM=="net", KERNEL=="enp3s0", RUN+="${pkgs.ethtool}/bin/ethtool -s enp3s0 wol g"
   '';
 

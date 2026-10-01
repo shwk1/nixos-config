@@ -22,12 +22,12 @@
     "pcie_aspm=off"
     "pci=realloc"
     "pcie_ports=native"
-    "pci=nommconf"
     "processor.max_cstate=5"
     # "pci=noaer"
   ];
 
   boot.initrd.kernelModules = [
+    "amdgpu"
     "nvidia"
     "nvidia_modeset"
     "nvidia_uvm"
