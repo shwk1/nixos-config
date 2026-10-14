@@ -7,6 +7,7 @@
     ../../modules/home-manager.nix
     ../../modules/asus.nix
     ../../modules/nvidia.nix
+    ../../modules/llm.nix
     ../../modules/games.nix
     ../../modules/boot.nix
     ../../modules/packages.nix
