@@ -60,7 +60,9 @@
   networking.nameservers = [ "1.1.1.1" "8.8.8.8" ];
   networking.firewall = {
     enable = true;
-    allowedTCPPorts = [ 80 443 3000 8080 ];
+    # 80/443/3000 no tenían nada escuchando. 3080 (DSH web) y 8080 (LLM) son
+    # loopback: el puerto solo sirve si algún día se cambia su bind.
+    allowedTCPPorts = [ 3080 8080 ];
     allowedUDPPorts = [ 4950 4955 2302 2303 ];
     allowedUDPPortRanges = [ { from = 27000; to = 27050; } ];
   };
@@ -81,13 +83,6 @@
     packages = with pkgs; [ kdePackages.kate ];
   };
   
-  environment.shellAliases = {
-    l = "eza -lh --icons=auto";
-    ls = "eza -1 --icons=auto";
-    rebuild = "nh os switch /home/shwki/nixos-config";
-    cleargb = "nh clean all";
-  };
-
   # === Nix Helper (nh) CLI ===
   programs.nh = {
     enable = true;

@@ -567,9 +567,9 @@ import time
 import urllib.error
 import urllib.request
 
-ALIAS = "Qwen3.8-35B-A3B-Distill-APEX-I-MiniPlus-Abliterated"
-N_CTX_DECLARADO = 65536
-PUERTO = 8080
+ALIAS = "${alias}"
+N_CTX_DECLARADO = ${toString nCtxDeclarado}
+PUERTO = ${toString puerto}
 
 # --- umbrales -----------------------------------------------------------------
 # Calibrados el 2026-10-16 con la variante por defecto
