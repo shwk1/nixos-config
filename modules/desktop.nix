@@ -57,6 +57,12 @@
     NIXOS_OZONE_WL = "1";
     MOZ_ENABLE_WAYLAND = "1";
     ELECTRON_OZONE_PLATFORM_HINT = "auto";
+    # Hermes Desktop (NVIDIA + Wayland): el binario trae un fallback que rutea ANGLE
+    # por SwiftShader (render por SOFTWARE) y lo deja PEGADO en
+    # ~/.config/Hermes/nvidia-egl-fallback.json. Como el paquete reporta version
+    # 0.0.0, ese marcador nunca expira y la app queda acelerada por CPU
+    # (~10 nucleos al 100%). Con esto la app siempre reintenta GL por hardware.
+    HERMES_DESKTOP_NVIDIA_SWIFTSHADER = "0";
   };
 
   services.printing.enable = true;

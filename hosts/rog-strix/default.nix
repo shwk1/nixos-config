@@ -12,8 +12,8 @@
     ../../modules/boot.nix
     ../../modules/packages.nix
     ../../modules/desktop.nix
-    ../../modules/firefox.nix
     ../../modules/searxng.nix
+    ../../modules/dsh.nix
     #../../modules/niri.nix
     ../../modules/theme.nix
   ];
@@ -77,7 +77,7 @@
     isNormalUser = true;
     description = "shwki";
     shell = pkgs.zsh;
-    extraGroups = [ "networkmanager" "wheel" "gamemode" "video" "render" ];
+    extraGroups = [ "networkmanager" "wheel" "gamemode" "video" "render" "input" ];
     packages = with pkgs; [ kdePackages.kate ];
   };
   

@@ -150,7 +150,7 @@
             iconTasks = {
               launchers = [
                 "applications:kitty.desktop"
-                "applications:vivaldi-stable.desktop"
+                "applications:zen-beta.desktop"
                 "applications:org.kde.dolphin.desktop"
                 "applications:steam.desktop"
                 "applications:heroic.desktop"
@@ -177,7 +177,7 @@
       "kwinrc"."Effect-forceblur"."brightness" = 25;
       "kwinrc"."Effect-forceblur"."saturation" = 0;
       "kwinrc"."Effect-forceblur"."contrast" = 105;
-      "kwinrc"."Effect-forceblur"."classes" = "zen,kitty,konsole";
+      "kwinrc"."Effect-forceblur"."classes" = "zen-beta,zen,kitty,konsole";
     };
   };
 }

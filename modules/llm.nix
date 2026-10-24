@@ -245,9 +245,21 @@ let
   #   llm-serve -lv 4       # el mismo servidor, con el reparto del `fit` en el log
   #
   # Los flags son la línea base medida del `~/models/server.sh` (ticket 09 lo
-  # retira), adoptados sin cambios: `--fit on` decide el reparto solo, así que
-  # no hay `-ngl` ni `--n-cpu-moe`; y `--load-mode none` (sin mmap) es la
-  # configuración medida del RSS y del swap.
+  # retira), adoptados sin cambios salvo los hilos: `--fit on` decide el reparto
+  # solo, así que no hay `-ngl` ni `--n-cpu-moe`; y `--load-mode none` (sin mmap)
+  # es la configuración medida del RSS y del swap.
+  #
+  # `-t 16` —y la afinidad a los dos CCD en la unidad— sale de barrer lo que el
+  # `server.sh` traía sin medir. Con el mismo reparto del `fit` y la misma
+  # aceptación de borrador (`draft` 161/274, VRAM 10.014 MiB): `-t 8` confinado a
+  # CCD0 dio 52,75 tok/s, `-t 16` repartido entre los dos CCD 61,82 y 56,82, y
+  # `-t 16` metido en un solo CCD 50,61. Agrupando todas las rondas: 55,26 (n=18)
+  # contra 59,80 (n=15), +8,2 % con Welch t=3,39 y df=24; y -8,4 % el caso de un
+  # solo CCD. El mecanismo es un hilo por núcleo físico entre los dos CCD (L3
+  # alcanzable y paralelismo de memoria para los expertos del host), no el número
+  # de hilos: 16 hilos sobre 8 núcleos físicos compiten por los hermanos SMT.
+  # Los flags y el `CPUAffinity` de la unidad son una sola palanca; mover uno sin
+  # el otro reproduce el caso peor.
   #
   # Parar el servidor es `systemctl stop llm-server` (Ctrl-C si se arrancó a
   # mano): eso devuelve la VRAM. No hay `killall -9`.
@@ -274,7 +286,7 @@ let
         --spec-draft-n-max 2 \
         -b 2048 \
         -ub 1024 \
-        -t 8 \
+        -t 16 \
         -tb 16 \
         --jinja \
         --reasoning-format deepseek \
@@ -562,15 +574,29 @@ PUERTO = 8080
 # --- umbrales -----------------------------------------------------------------
 # Calibrados el 2026-10-16 con la variante por defecto
 # (`Qwen3.8-Distill-V2.1-Abliterated`: 14,66 GB + cabezal MTP Q4_0 + mmproj-Q8_0)
-# y este mismo protocolo: decode 60,64 tok/s con MTP (mín 60,01) y 56,65 sin MTP
-# (máx 56,96); prefill 1.906 tok/s y TTFT 3,63 s sobre 6.913 tokens; 99,94 % de
-# caché de prefijo; 9.332 y 9.606 MiB de VRAM; y 12.676 MiB de RSS en el peor
-# momento de la corrida (por eso el techo sube de 12 a 13,5 GiB).
+# y este mismo protocolo.
 #
-# La alarma de decode queda en 56 —por debajo de la media medida— para que la
-# máquina pueda venir peor que el día de la medición sin gritar: quien distingue
-# «tiene MTP» de «perdió el MTP» es el contador de draft, no el tok/s.
-DECODE_MIN = 56.0
+# Con `-t 8` confinado a CCD0 (la configuracion anterior): decode 60,64 tok/s con
+# MTP (min 60,01) y 56,65 sin MTP (max 56,96); prefill 1.906 tok/s y TTFT 3,63 s
+# sobre 6.913 tokens; 99,94 % de cache de prefijo; 9.332 y 9.606 MiB de VRAM; y
+# 12.676 MiB de RSS en el peor momento (por eso el techo sube de 12 a 13,5 GiB).
+#
+# Con `-t 16` repartido entre los dos CCD (la configuracion adoptada): decode
+# 65,83 tok/s (min 65,74) con las MISMAS 166/265 de borrador que la linea base,
+# asi que la comparacion no lleva encima el sorteo del `fit` (+8,6 %); prefill
+# 1.998,6 tok/s; TTFT 3,46 s; 99,94 % de cache de prefijo; 9.920 MiB de VRAM y
+# 11.368 MiB de RSS. Las nueve filas de `llm-check` quedaron en verde (codigo 0).
+#
+# La alarma de decode queda en 60 —un 91 % de la media medida— para que la
+# maquina pueda venir peor que el dia de la medicion sin gritar: el sorteo del
+# `fit` mueve la aceptacion unos 4 puntos y con ella el decode un ~5 % (65,83 a
+# ~62,5), y eso el piso lo tolera. Quien distingue «tiene MTP» de «perdio el
+# MTP» es el contador de draft, no el tok/s.
+#
+# El par congelado del ticket 010 (60,64 con MTP contra 56,65 sin MTP) se midio
+# con la configuracion anterior: sigue siendo el registro de ese ticket, no el
+# par de la configuracion de hoy.
+DECODE_MIN = 60.0
 PREFILL_MIN = 1600.0
 TTFT_MAX = 5.0
 CACHE_MIN = 90.0
@@ -1038,8 +1064,18 @@ in
         User = "llm";
         Group = "llm";
 
-        # Confina los hilos (-t 8 -tb 16) al CCD 0 para evitar el cruce del Infinity Fabric
-        CPUAffinity = "0-7 16-23";
+        # Un hilo por núcleo físico, repartido entre los dos CCD. Confinarlos a
+        # CCD0 medía 52,75 tok/s contra 59,80 de media agrupada (+8,2 %) con el
+        # mismo reparto y la misma aceptación; con `-t 16` sin mover esto se cae
+        # al caso peor (50,61 tok/s).
+        #
+        # Se deja como superconjunto de los 16 núcleos (las 32 CPU lógicas), no
+        # como la lista exacta de los físicos: `CPUAffinity = "0-15"` se midió con
+        # el mismo protocolo (ABBA, 6 corridas por instancia, mismo `draft` y misma
+        # VRAM) y da 45,34 tok/s contra 59,11 — un 30,4 % peor. `-t` fija los hilos
+        # de cómputo, no los auxiliares (planificador, HTTP, mmproj), y esos
+        # necesitan holgura.
+        CPUAffinity = "0-15 16-31";
 
         # Permite fijar páginas en RAM sin bloquear el kernel
         LimitMEMLOCK = "infinity";

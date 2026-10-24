@@ -1,27 +1,22 @@
-{ pkgs, config, lib, ... }:
+{ pkgs, config, ... }:
 
-let
-  nvidia-offload = pkgs.writeShellScriptBin "nvidia-offload" ''
-    export __NV_PRIME_RENDER_OFFLOAD=1
-    export __NV_PRIME_RENDER_OFFLOAD_PROVIDER=NVIDIA-G0
-    export __GLX_VENDOR_LIBRARY_NAME=nvidia
-    export __VK_LAYER_NV_optimus=NVIDIA_only
-    exec "$@"
-  '';
-in
 {
-  services.xserver.videoDrivers = ["nvidia"];
+  services.xserver.videoDrivers = [ "nvidia" ];
 
   environment.systemPackages = [
-    nvidia-offload
     pkgs.nvtopPackages.full
   ];
+
+  # Asegura que los comandos de CUDA lanzados en sesión de usuario ignoren la iGPU AMD
+  environment.sessionVariables = {
+    CUDA_VISIBLE_DEVICES = "0";
+    CUDA_MODULE_LOADING = "EAGER";
+  };
 
   hardware.graphics.enable = true;
 
   hardware.nvidia = {
-
-    package = config.boot.kernelPackages.nvidiaPackages.production;
+    package = config.boot.kernelPackages.nvidiaPackages.stable;
 
     open = true;
     nvidiaPersistenced = true;
@@ -32,9 +27,10 @@ in
       finegrained = false;
     };
 
-    # Desactivado: El control térmico y TDP en ASUS ROG lo gestiona el EC/firmware vía asusd.
-    # nvidia-powerd falla y satura el bus con errores de SBIOS en este chasis.
-    dynamicBoost.enable = false;
+    # Activado: es la única vía para pasar de los 65 W por defecto. El SBIOS de este
+    # chasis soporta Dynamic Boost («Notebook Dynamic Boost: Supported») y el EC ya
+    # concede 115 W de TGP + 25 W de boost. Coste asumido: ruido NVRM/SBIOS en el journal.
+    dynamicBoost.enable = true;
 
     # PRIME Offload: Desactivado porque el MUX Switch físico del portátil está configurado
     # en modo Dedicated (AsusMuxDgpu). En este modo, todas las pantallas (eDP y HDMI) están
