@@ -1,86 +1,47 @@
-# modules/llm.nix — feature `llm-local`
+# modules/llm.nix — local LLM feature (llama.cpp + CUDA)
 #
-# Ticket 01: ruta canónica de los pesos y `llm-pull`.
-# Ticket 02: el motor acotado a la arquitectura de esta GPU.
-# Ticket 03: `llm-serve` (la costura única con todos los flags medidos) y
-# `llm-server` (el servicio que arranca con el sistema y se reinicia solo).
-# Ticket 04: `llm-check`, el verificador de las nueve filas de umbrales.
-# Ticket 11: `llm-pull` repara un `.part` que no verifica en vez de quedarse
-# esperándolo; `--check` ve un `.part` completo; los errores de entorno salen
-# con el código 2 y con mensaje propio del comando.
+# Weights live in /var/lib/llm/models, owned by the `llm` system user: outside
+# the Nix store (mutable, GC would collect it) and outside the 0700 home. Every
+# file is verified against a pinned sha256.
 #
-# Los pesos no viven ni en el store de Nix (17 GB mutables, que el GC se llevaría)
-# ni dentro del home (que está en 0700, así que un usuario de sistema no puede
-# atravesarlo). Viven en `/var/lib/llm/models`, propiedad del usuario de sistema
-# `llm` que este módulo crea, y se verifican contra el `sha256` publicado.
+# `llm-pull` downloads and verifies; `llm-serve` is the single flag seam (also
+# the service ExecStart); `llm-server` is the on-demand service that re-checks
+# its three files before starting; `llm-check` verifies nine performance rows.
 #
-# El motor (ticket 02) es el llama.cpp del nixpkgs pinneado, construido con CUDA
-# para la arquitectura de esta GPU y no para las nueve del build por defecto.
-# El acotado no se hace con `cudaSupport` —es un `mkMassRebuild`: haría que todo
-# paquete que condicione su build a esa opción se reconstruya con CUDA—, sino con
-# `cudaCapabilities` y `cudaForwardCompat`, inertes para quien no compila CUDA;
-# el soporte CUDA se pide en el punto de uso (`pkgs.llama-cpp-cuda`).
-#
-# `llm-serve` y `llm-server` —la costura única y el servicio— llegan en el
-# ticket 03; `llm-check`, el verificador de las nueve filas de rendimiento,
-# en el 04; y la elección de la variante activa y el arranque protegido, en el
-# 06, sobre este mismo archivo, en el orden de la cadena del feature.
-#
-# La tabla de variantes de abajo es la que `llm-pull` necesita para bajar
-# cualquiera de las publicadas, y la que `llm-server` verifica antes de
-# arrancar: la variante activa es la opción `local-llm.varianteActiva`
-# —cambiarla es un diff de una línea— y un `ExecStartPre` corre
-# `llm-pull --check` sobre ella y sobre el `mmproj`, así que un peso ausente o
-# con el hash cambiado deja el servicio sin arrancar y con el esperado en el
-# journal (ticket 06).
-#
-# Integración del 2026-10-16: la variante por defecto pasa a la familia
-# `isvalorum` (Qwen3.8-35B-A3B-Distill APEX-I-MiniPlus-V2.1 Abliterated), que
-# publica el cabezal MTP como archivo aparte (`-md`) y su propio `mmproj`; por
-# eso el `ExecStartPre` verifica ahora los tres archivos de la variante activa.
-# Medida contra `I-Compact` en la misma sesión y con el protocolo de `llm-check`:
-# 60,64 tok/s con MTP contra 58,65 del anterior, 1.906 tok/s de prefill, 9,33 GiB
-# de VRAM y 12,4 GiB de RSS. Las dos familias conviven en la tabla: volver a
-# `I-Compact` sigue siendo un diff de una línea.
-#
-# Vocabulario (docs/agents/domain.md): pesos, cuantización, variante, fit,
-# prefill/decode, offload, llm-pull, llm-serve, alias.
+# The active variant is `local-llm.varianteActiva`; switching is a one-line diff.
 
 { config, pkgs, lib, ... }:
 
 let
 
   # ==========================================================================
-  # Pesos: dónde viven y cuáles son
+  # Weights: location and pinned variants
   # ==========================================================================
 
-  # Ruta canónica, fuera del home y fuera del store.
+  # Canonical path: outside home and outside the store.
   llmDir = "/var/lib/llm";
   modelsDir = "${llmDir}/models";
 
-  # Repositorios publicados. La URL usa `resolve/main`, pero el hash es lo que
-  # manda: la verificación es contra el `sha256` pinneado, no contra la ruta.
+  # Published repositories. URLs use `resolve/main`, but the pinned sha256 is
+  # what matters, not the path.
   #
-  #   sc117     — familia Qwen3.6-35B-A3B APEX, revisión `313e55f6…` (2026-10-03).
-  #   isvalorum — Qwen3.8-35B-A3B-Distill APEX-I-MiniPlus-V2.1 Abliterated,
-  #               revisión `24b38053…` (2026-10-16). Publica el cabezal MTP y el
-  #               `mmproj` como archivos aparte, cada uno con su propio sha256.
+  #   sc117     — Qwen3.6-35B-A3B APEX family, rev `313e55f6…` (2026-10-03).
+  #   isvalorum — Qwen3.8 Distill APEX-I-MiniPlus V2.1 Abliterated, rev
+  #               `24b38053…` (2026-10-16); MTP head and `mmproj` are separate
+  #               files with their own sha256.
   repos = {
     sc117 = "https://huggingface.co/SC117/Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved-APEX-GGUF";
     isvalorum = "https://huggingface.co/IsValorum/Qwen3.8-35B-A3B-Distill-MTP-APEX-I-MiniPlus-V2.1-Abliterated-GGUF";
   };
   baseName = "Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved";
 
-  # Tabla pinneada de variantes: nombre -> { repo, archivo publicado, bytes,
-  # sha256, y los accesorios que esa variante usa: `mmproj` siempre, y `mtp`
-  # cuando el cabezal viene publicado aparte (`null` si el archivo principal lo
-  # lleva embebido, como en la familia SC117).
+  # Pinned variant table: name -> { repo, published file, bytes, sha256, and
+  # attachments: `mmproj` always, `mtp` when the head is published separately
+  # (`null` when embedded, as in the SC117 family).
   #
-  # Tamaños y hashes verificados contra `x-linked-size` y `x-linked-etag` del CDN
-  # de Hugging Face, y `x-linked-etag` coincide con el `sha256sum` local de las
-  # variantes que ya están en disco. Los nombres de archivo son los publicados
-  # por cada repo (no se renombra nada: la copia de los que ya existen es byte
-  # por byte, con el mismo nombre).
+  # Sizes and hashes match the Hugging Face CDN `x-linked-size`/`x-linked-etag`
+  # headers and the local `sha256sum` of files already on disk. File names are
+  # kept exactly as published; nothing is renamed.
   variantes = {
     "I-MINI" = {
       repo = "sc117";
@@ -114,11 +75,10 @@ let
       mmproj = "mmproj-sc117";
       mtp = null;
     };
-    # La variante por defecto: destilado de Qwen3.8 sobre el molde 35B-A3B,
-    # abliterado (0/10 rechazos, KL 0,0076, ΔPPL +0,55 % según su ficha) y con el
-    # cabezal MTP publicado aparte. Medida contra `I-Compact` en la misma sesión:
-    # más rápida y con menos RSS, a costa de una aceptación de borrador menor
-    # (62 % contra 73 %) — el borrador ocupa VRAM que el principal deja de usar.
+    # Default variant: Qwen3.8 distill on the 35B-A3B mold, abliterated, with
+    # the MTP head published separately. Measured against `I-Compact` in the
+    # same session: faster and lower RSS, at the cost of lower draft acceptance
+    # (62 % vs 73 %) — the draft takes VRAM the main model gives up.
     "Qwen3.8-Distill-V2.1-Abliterated" = {
       repo = "isvalorum";
       archivo = "Qwen3.8-35B-A3B-Distill.APEX-I-MiniPlus-V2.1-Abliterated.gguf";
@@ -129,10 +89,9 @@ let
     };
   };
 
-  # Los accesorios no son variantes elegibles del modelo: son los archivos que la
-  # variante activa usa —el proyector de visión y, cuando la familia lo publica
-  # así, el cabezal MTP—. Se pinnean igual, para que la descarga y la verificación
-  # sean la misma operación.
+  # Attachments are not selectable variants: the vision projector and, when the
+  # family publishes it, the MTP head. Pinned too, so pull and verify are the
+  # same operation.
   complementos = {
     "mmproj-sc117" = {
       repo = "sc117";
@@ -152,19 +111,18 @@ let
       bytes = 1191151872;
       sha256 = "e7c8e84223da9ff00fcd7e6a09269c48e3de73c3f6d9215382860b213eb400ea";
     };
-    # El cabezal `Q8_0` de la misma familia quedó descartado por medición, no por
-    # gusto: sus 1,99 GB desalojan capas del modelo principal al host y cuestan un
-    # 20 % de velocidad (50,50 contra 63,21 tok/s) con la aceptación casi igual
-    # (63,5 % contra 61 %). No se pinnea, porque no se va a usar.
+    # The Q8_0 head was discarded by measurement, not preference: its 1.99 GB
+    # evict host layers and cost 20 % speed (50.50 vs 63.21 tok/s) with nearly
+    # the same acceptance (63.5 % vs 61 %). Not pinned because it is not used.
   };
 
-  # Las variantes **del modelo**: el tipo de la opción sale de acá, así que
-  # agregar una variante a la tabla no obliga a declararla en dos lugares.
+  # Variant names: the option type is derived from this table, so adding a
+  # variant does not require declaring it twice.
   variantesModelo = lib.attrNames variantes;
 
-  # Lista plana de TODO archivo que `llm-pull` sabe bajar o verificar, con su URL
-  # ya resuelta: las variantes más los complementos. De acá sale el `case` de
-  # bash, así que agregar un archivo a las tablas no obliga a tocar el script.
+  # Flat list of every file `llm-pull` can fetch or verify (variants plus
+  # attachments), with the URL resolved. The bash `case` is generated from it,
+  # so adding a file to the tables does not touch the script.
   archivos = variantes // complementos;
   casosArchivos = lib.concatStringsSep "\n" (
     lib.mapAttrsToList
@@ -173,47 +131,43 @@ let
   );
 
   # ==========================================================================
-  # El motor
+  # The engine
   # ==========================================================================
 
-  # llama.cpp con CUDA, del nixpkgs pinneado por el flake. `llama-cpp-cuda` es
-  # `llama-cpp.override { cudaSupport = true; }`: el soporte CUDA se pide en el
-  # punto de uso, no globalmente. La versión del motor tiene que seguir siendo
-  # la que se midió (`0.6.0`, build 11429, commit d812350).
+  # llama.cpp with CUDA from the flake-pinned nixpkgs. `llama-cpp-cuda` is
+  # `llama-cpp.override { cudaSupport = true; }`: CUDA is requested at the use
+  # site, not globally.
   #
-  # El acotado a una sola arquitectura lo impone `nixpkgs.config` (ver el cuerpo
-  # del módulo): con `cudaCapabilities = [ "12.0" ]` y `cudaForwardCompat =
-  # false`, `cudaPackages.flags.cmakeCudaArchitecturesString` vale `120` en vez
-  # de la cadena de nueve, y eso es lo que `llama-cpp` pasa a
-  # `-DCMAKE_CUDA_ARCHITECTURES`.
+  # Architecture narrowing comes from `nixpkgs.config` in the body: with
+  # `cudaCapabilities = [ "12.0" ]` and `cudaForwardCompat = false`, the
+  # cmake arch string is `120` instead of nine architectures.
+  #
+  # The engine version must stay the measured one: `0.6.0`, build 11429,
+  # commit d812350.
   motor = pkgs.llama-cpp-cuda;
 
   # ==========================================================================
-  # La variante activa y el alias estable
+  # Active variant and stable alias
   # ==========================================================================
 
-  # La variante que se sirve hoy, leída de la opción `local-llm.varianteActiva`
-  # (declarada abajo): cambiarla es un diff de una línea —el `default`— y todo
-  # el módulo lee de acá, así que no hay una segunda ruta que mantener.
+  # The variant served today, read from `local-llm.varianteActiva`; everything
+  # else reads from here, so there is no second path to keep in sync.
   #
-  # El reparto que `--fit on` decide está **calibrado para los 17 GB de
-  # `I-Compact`**, la variante medida (ver el `fit` del ticket 03), y **no se
-  # hereda**: una variante de otro tamaño se re-mide. La receta exacta está en
-  # el `## Comments` del ticket 06.
+  # The `--fit on` split is **calibrated for the measured variant** and does not
+  # transfer: a variant of a different size must be re-measured.
   varianteActiva = config.local-llm.varianteActiva;
   variante = variantes.${varianteActiva};
   modeloActivo = "${modelsDir}/${variante.archivo}";
   mmprojActivo = "${modelsDir}/${complementos.${variante.mmproj}.archivo}";
 
-  # El cabezal MTP como archivo aparte sólo existe en las familias que lo
-  # publican así. `lineaMtp` se interpola en `llm-serve`: cuando la variante lo
-  # lleva embebido la línea desaparece entera del comando, y la sangría que
-  # queda al final del valor mantiene alineada la línea siguiente.
+  # The MTP head as a separate file exists only in families that publish it
+  # that way. `lineaMtp` is interpolated in `llm-serve`: when the variant embeds
+  # it, the whole line disappears and the trailing indent keeps the next line
+  # aligned.
   mtpActivo = lib.optionalString (variante.mtp != null) "${modelsDir}/${complementos.${variante.mtp}.archivo}";
-  # La línea se arma por partes —barra, salto y sangría explícitos— porque
-  # dentro de una cadena de Nix entrecomillada la barra al final de la línea se
-  # pierde y la continuación no llega al script (shellcheck lo detecta como
-  # «flag used as a command name», y `writeShellApplication` no deja construir).
+  # Assembled in parts —backslash, newline and indent explicit— because a
+  # trailing backslash inside a quoted Nix string is lost and the line
+  # continuation never reaches the script (shellcheck flags it).
   barra = "\\";
   sangria = "        ";
   lineaMtp =
@@ -221,52 +175,44 @@ let
     then "-md \"" + mtpActivo + "\" " + barra + "\n" + sangria
     else "";
 
-  # El alias con el que la API presenta el modelo. Es el contrato con los
-  # clientes que ya lo apuntan: no se cambia sin cambiarlos a ellos, y por eso
-  # este cambio va acompañado del `hermes config set` de la ruta `local`.
+  # The alias the API exposes. It is the contract with clients already pointing
+  # at it: do not change it without changing them.
   alias = "Qwen3.8-35B-A3B-Distill-APEX-I-MiniPlus-Abliterated";
 
-  # El puerto y el contexto **declarados**. `llm-check` los usa como valor de
-  # referencia: compara contra lo que el servidor realmente cargó. Son los
-  # mismos números que `llm-serve` pasa en los flags —no una segunda copia—
-  # y por eso `llm-serve` los interpola en vez de repetirlos.
+  # Declared port and context. `llm-check` compares the served values against
+  # them; `llm-serve` interpolates the same numbers instead of repeating them.
   puerto = 8080;
   nCtxDeclarado = 65536;
 
   # ==========================================================================
-  # llm-serve: la costura única
+  # llm-serve: single flag seam
   # ==========================================================================
 
-  # TODOS los flags medidos viven acá y en ningún otro lugar. Este es a la vez
-  # el `ExecStart` del servicio (sin flags propios en la unidad) y el comando
-  # de depuración a mano:
+  # Every measured flag lives here and nowhere else: this is both the service
+  # `ExecStart` (the unit adds no flags) and the manual debug command:
   #
-  #   llm-serve             # sirve la API en 127.0.0.1:8080
-  #   llm-serve -lv 4       # el mismo servidor, con el reparto del `fit` en el log
+  #   llm-serve             # serve the API on 127.0.0.1:8080
+  #   llm-serve -lv 4       # same server, with the `fit` split in the log
   #
-  # Los flags son la línea base medida del `~/models/server.sh` (ticket 09 lo
-  # retira), adoptados sin cambios salvo los hilos: `--fit on` decide el reparto
-  # solo, así que no hay `-ngl` ni `--n-cpu-moe`; y `--load-mode none` (sin mmap)
-  # es la configuración medida del RSS y del swap.
+  # Flags are the measured baseline from `~/models/server.sh`, unchanged except
+  # threads: `--fit on` chooses the split (no `-ngl`, no `--n-cpu-moe`), and
+  # `--load-mode none` (no mmap) is the measured RSS/swap configuration.
   #
-  # `-t 16` —y la afinidad a los dos CCD en la unidad— sale de barrer lo que el
-  # `server.sh` traía sin medir. Con el mismo reparto del `fit` y la misma
-  # aceptación de borrador (`draft` 161/274, VRAM 10.014 MiB): `-t 8` confinado a
-  # CCD0 dio 52,75 tok/s, `-t 16` repartido entre los dos CCD 61,82 y 56,82, y
-  # `-t 16` metido en un solo CCD 50,61. Agrupando todas las rondas: 55,26 (n=18)
-  # contra 59,80 (n=15), +8,2 % con Welch t=3,39 y df=24; y -8,4 % el caso de un
-  # solo CCD. El mecanismo es un hilo por núcleo físico entre los dos CCD (L3
-  # alcanzable y paralelismo de memoria para los expertos del host), no el número
-  # de hilos: 16 hilos sobre 8 núcleos físicos compiten por los hermanos SMT.
-  # Los flags y el `CPUAffinity` de la unidad son una sola palanca; mover uno sin
-  # el otro reproduce el caso peor.
+  # `-t 16` —and the two-CCD affinity in the unit— replaces the unmeasured
+  # `server.sh` threads. Same split and draft acceptance: `-t 8` on CCD0 gave
+  # 52.75 tok/s, `-t 16` across both CCDs 61.82 and 56.82, `-t 16` on a single
+  # CCD 50.61. Grouped rounds: 55.26 (n=18) vs 59.80 (n=15), +8.2 %, Welch
+  # t=3.39, df=24; the single-CCD case loses 8.4 %. The mechanism is one thread
+  # per physical core across both CCDs, not the thread count: 16 threads on 8
+  # physical cores contend for SMT siblings.
+  # Flags and the unit's `CPUAffinity` are one lever: move one without the other
+  # and the worst case returns.
   #
-  # Parar el servidor es `systemctl stop llm-server` (Ctrl-C si se arrancó a
-  # mano): eso devuelve la VRAM. No hay `killall -9`.
+  # Stop the server with `systemctl stop llm-server` (Ctrl-C if started by
+  # hand): that frees the VRAM. No `killall -9`.
   #
-  # El puerto 8080 es de uso exclusivo: mientras `llm-server` esté arriba, no
-  # se corre `~/models/server.sh`, y al revés. El procedimiento de exclusión
-  # mutua está escrito en el ticket 03.
+  # Port 8080 is exclusive: while `llm-server` is up, `~/models/server.sh` does
+  # not run, and vice versa.
   llm-serve = pkgs.writeShellApplication {
     name = "llm-serve";
     runtimeInputs = [ motor ];
@@ -307,12 +253,12 @@ let
   # llm-pull
   # ==========================================================================
 
-  # Descarga reanudable contra el hash pinneado. Solo renombra al nombre final
-  # si el `sha256` y el tamaño coinciden; si no, informa esperado vs obtenido,
-  # conserva el `.part` y falla sin renombrar.
+  # Resumable download verified against the pinned hash. Renames to the final
+  # name only when sha256 and size match; otherwise it reports expected vs
+  # actual, keeps the `.part` and fails without renaming.
   #
-  # Escribe en la ruta canónica, que pertenece a `llm:llm`, así que se corre
-  # como root, como `llm`, o por la unidad oneshot (queda en el journal):
+  # Writes to the canonical path owned by `llm:llm`, so run it as root, as
+  # `llm`, or through the oneshot unit (output lands in the journal):
   #   systemctl start 'llm-pull@I-Quality.service'
   llm-pull = pkgs.writeShellApplication {
     name = "llm-pull";
@@ -321,9 +267,8 @@ let
       set -euo pipefail
 
       dest="${modelsDir}"
-      # Cada archivo de la tabla trae su propio repositorio, así que el valor por
-      # defecto queda vacío y lo fija el `case` de más abajo; una URL explícita
-      # pasada con --url sigue mandando sobre los dos.
+      # Each table entry carries its own repo, so the default stays empty and
+      # the `case` below sets it; an explicit `--url` still wins over both.
       url_base=""
 
       usage() {
@@ -385,8 +330,8 @@ let
 
       [ -n "$nombre" ] || { echo "llm-pull: falta la variante" >&2; usage >&2; exit 2; }
 
-      # Tabla pinneada: variante (o nombre de archivo) -> archivo, bytes, sha256
-      # y el repositorio del que sale.
+      # Pinned table: variant (or published file name) -> file, bytes, sha256
+      # and the repo it comes from.
       archivo=""
       bytes_pin=""
       sha_pin=""
@@ -403,9 +348,8 @@ let
         exit 2
       fi
 
-      # `--bytes` tiene que ser un entero: si no lo es, la comparación de
-      # tamaños saldría con un error crudo de bash y con el código que la ayuda
-      # reserva a las discrepancias.
+      # `--bytes` must be an integer; otherwise the size comparison fails with a
+      # raw bash error and the exit code reserved for mismatches.
       case "$bytes_esperado" in
         *[!0-9]*)
           echo "llm-pull: --bytes tiene que ser un número entero, no «$bytes_esperado»" >&2
@@ -417,7 +361,7 @@ let
       rota="$parte.corrupto"
 
       verifica() {
-        # verifica <ruta>: imprime esperado vs obtenido y sale 0 si coincide.
+        # verifica <path>: prints expected vs actual; exits 0 when both match.
         local ruta="$1" tam sum
         tam=$(stat -c %s "$ruta")
         sum=$(sha256sum "$ruta" | cut -d' ' -f1)
@@ -431,17 +375,15 @@ let
         return 1
       }
 
-      # Un error de entorno (no se puede crear el directorio o renombrar) no es
-      # una discrepancia del pin: sale con 2 y con mensaje propio del comando,
-      # para que un consumidor programático lo distinga del 1.
+      # Environment errors (cannot create the directory or rename) exit 2, so a
+      # programmatic consumer can tell them from a hash mismatch (1).
       falla_entorno() {
         echo "llm-pull: $1" >&2
         exit 2
       }
 
-      # Si el `.part` ya corresponde al pin, se renombra al nombre final y el
-      # comando ha terminado: no hay que bajar ningún byte. Devuelve 0 si quedó
-      # aceptado.
+      # A `.part` that already matches the pin is the file: rename it and stop
+      # without downloading a byte. Returns 0 when accepted.
       acepta_parte() {
         verifica "$parte" || return 1
         mv -f "$parte" "$destino" || falla_entorno "no se pudo renombrar $parte a $destino"
@@ -449,7 +391,7 @@ let
         return 0
       }
 
-      # --- solo verificación ------------------------------------------------
+      # --- verify only ------------------------------------------------------
       if [ "$solo_check" = "si" ]; then
         if [ -f "$destino" ]; then
           if verifica "$destino"; then
@@ -459,9 +401,9 @@ let
           echo "llm-pull: DISCREPANCIA: $destino no corresponde al pin" >&2
           exit 1
         fi
-        # Un `.part` completo es el archivo: una corrida que murió entre la
-        # descarga y el renombrado lo dejó ahí. Un chequeo de estado no puede
-        # decir «falta» con los bytes ya en disco.
+        # A complete `.part` is the file: a run that died between download and
+        # rename left it there. A status check cannot say "missing" with the
+        # bytes already on disk.
         if [ -f "$parte" ]; then
           if acepta_parte; then
             exit 0
@@ -479,7 +421,7 @@ let
         exit 4
       fi
 
-      # --- descarga ---------------------------------------------------------
+      # --- download ---------------------------------------------------------
       if [ -f "$destino" ]; then
         if verifica "$destino"; then
           echo "llm-pull: ya presente y verificado; no se baja ningún byte"
@@ -495,19 +437,18 @@ let
       [ -w "$dest" ] || falla_entorno "el directorio de destino no tiene permiso de escritura: $dest"
 
       if [ -f "$parte" ]; then
-        # Un `.part` que ya verifica es el archivo (una corrida anterior murió
-        # entre la descarga y el renombrado): se renombra sin bajar nada.
+        # A `.part` that already verifies is the file (a previous run died
+        # between download and rename): rename it without downloading.
         if acepta_parte; then
           exit 0
         fi
         tam_parte=$(stat -c %s "$parte") || falla_entorno "no se pudo leer $parte"
         if [ "$tam_parte" -ge "$bytes_esperado" ]; then
-          # No se puede reanudar: el `.part` ya llegó al tamaño final (o lo pasó)
-          # con el contenido equivocado —aria2c descarga en trozos y con
-          # `--file-allocation=none`, así que un corte de red deja el archivo
-          # disperso con el tamaño ya alcanzado—. Su fichero de control fija el
-          # tamaño y la reanudación falla para siempre, así que se rota y se baja
-          # de nuevo. Los bytes no se borran: quedan en el `.part.corrupto`.
+          # Cannot resume: the `.part` reached (or passed) the final size with
+          # the wrong content — aria2c downloads in chunks with
+          # `--file-allocation=none`, so a network cut leaves a sparse file at
+          # full size and resume fails forever. Rotate it; the bytes stay in
+          # `.part.corrupto`.
           echo "llm-pull: el .part tiene $tam_parte B y el pin espera $bytes_esperado B, pero no verifica: se rota a$rota y se baja de nuevo"
           mv -f "$parte" "$rota" || falla_entorno "no se pudo rotar $parte a$rota"
           if [ -f "$parte.aria2" ]; then
@@ -544,18 +485,18 @@ let
   # ==========================================================================
 
   llm-check-py = pkgs.writeText "llm-check.py" ''
-# llm-check — verificador de las nueve filas de rendimiento de llm-local.
+# llm-check — verifier for the nine performance rows of llm-local.
 #
-# Habla solo con la API HTTP, nvidia-smi, /proc y el estado del servicio.
-# Imprime la cifra cruda de cada fila al lado de su umbral: un «pasa» sin la
-# cifra no es evidencia.
+# Talks only to the HTTP API, nvidia-smi, /proc and the service state.
+# Prints each row's raw figure next to its threshold: a "pass" without the
+# figure is not evidence.
 #
-# Códigos de salida:
-#   0  todo sano
-#   1  el servicio responde pero alguna fila falla (incluye «el modelo no
-#      responde» y el contexto efectivo distinto del declarado)
-#   2  servicio ausente: no hay nada escuchando en el endpoint
-#   3  uso incorrecto de la línea de comandos
+# Exit codes:
+#   0  all healthy
+#   1  service responds but some row fails (includes "model not responding"
+#      and effective context different from declared)
+#   2  service absent: nothing listening on the endpoint
+#   3  command-line misuse
 
 import base64
 import json
@@ -571,31 +512,14 @@ ALIAS = "${alias}"
 N_CTX_DECLARADO = ${toString nCtxDeclarado}
 PUERTO = ${toString puerto}
 
-# --- umbrales -----------------------------------------------------------------
-# Calibrados el 2026-10-16 con la variante por defecto
-# (`Qwen3.8-Distill-V2.1-Abliterated`: 14,66 GB + cabezal MTP Q4_0 + mmproj-Q8_0)
-# y este mismo protocolo.
-#
-# Con `-t 8` confinado a CCD0 (la configuracion anterior): decode 60,64 tok/s con
-# MTP (min 60,01) y 56,65 sin MTP (max 56,96); prefill 1.906 tok/s y TTFT 3,63 s
-# sobre 6.913 tokens; 99,94 % de cache de prefijo; 9.332 y 9.606 MiB de VRAM; y
-# 12.676 MiB de RSS en el peor momento (por eso el techo sube de 12 a 13,5 GiB).
-#
-# Con `-t 16` repartido entre los dos CCD (la configuracion adoptada): decode
-# 65,83 tok/s (min 65,74) con las MISMAS 166/265 de borrador que la linea base,
-# asi que la comparacion no lleva encima el sorteo del `fit` (+8,6 %); prefill
-# 1.998,6 tok/s; TTFT 3,46 s; 99,94 % de cache de prefijo; 9.920 MiB de VRAM y
-# 11.368 MiB de RSS. Las nueve filas de `llm-check` quedaron en verde (codigo 0).
-#
-# La alarma de decode queda en 60 —un 91 % de la media medida— para que la
-# maquina pueda venir peor que el dia de la medicion sin gritar: el sorteo del
-# `fit` mueve la aceptacion unos 4 puntos y con ella el decode un ~5 % (65,83 a
-# ~62,5), y eso el piso lo tolera. Quien distingue «tiene MTP» de «perdio el
-# MTP» es el contador de draft, no el tok/s.
-#
-# El par congelado del ticket 010 (60,64 con MTP contra 56,65 sin MTP) se midio
-# con la configuracion anterior: sigue siendo el registro de ese ticket, no el
-# par de la configuracion de hoy.
+# --- thresholds ---------------------------------------------------------------
+# Calibrated 2026-10-16 on the default variant (14.66 GB + MTP Q4_0 + mmproj
+# Q8_0) with `-t 16` across both CCDs: decode 65.83 tok/s (alarm at 60, ~91 %
+# of measured, so the `fit` draw can move acceptance ~4 points without
+# tripping), prefill 1,998.6 tok/s, TTFT 3.46 s, 99.94 % prefix cache,
+# 9,920 MiB VRAM, 11,368 MiB RSS.
+# The frozen ticket-010 pair (60.64 with MTP vs 56.65 without) is the record of
+# that ticket, not today's pair. Draft counters, not tok/s, distinguish MTP loss.
 DECODE_MIN = 60.0
 PREFILL_MIN = 1600.0
 TTFT_MAX = 5.0
@@ -772,7 +696,7 @@ def main(argv):
     swap0 = proc_kb(pid, "VmSwap") if pid else None
     print("")
 
-    # --- servicio -------------------------------------------------------------
+    # --- service ----------------------------------------------------------
     try:
         estado, cuerpo = http(base + "/health", timeout=5)
         salud = json.dumps(json.loads(cuerpo)) if cuerpo.strip().startswith("{") else cuerpo[:80]
@@ -793,7 +717,7 @@ def main(argv):
     print("[OK   ] servicio: /health = " + salud)
     print("")
 
-    # --- /props (el modelo responde a la API) ---------------------------------
+    # --- /props (the model answers the API) --------------------------------
     try:
         props = http_json(base + "/props", timeout=20)
     except Exception as e:
@@ -805,7 +729,7 @@ def main(argv):
         print("         aviso: /props model_alias = " + str(props.get("model_alias")) +
               " (esperado " + ALIAS + ")")
 
-    # --- fila 1: decode con MTP, con su A/B por contadores --------------------
+    # --- row 1: decode with MTP, A/B by counters --------------------------
     def chat(max_tokens, timeout=300):
         return http_json(base + "/v1/chat/completions", {
             "model": ALIAS,
@@ -817,7 +741,7 @@ def main(argv):
     tok_s = []
     draft = {}
     try:
-        chat(32, timeout=180)   # calentamiento: deja el prefijo de 24 tokens en caché
+        chat(32, timeout=180)   # warm-up: leaves the prefix in cache
         time.sleep(2)
         for _ in range(3):
             t0 = time.time()
@@ -848,7 +772,7 @@ def main(argv):
         if jd:
             print("              journal (corrobora): " + jd)
 
-    # --- filas 2 y 3: prefill y TTFT, con el tamaño de prompt declarado -------
+    # --- rows 2 and 3: prefill and TTFT with the declared prompt ----------
     prompt = PREFILL_BLOQUE * (PREFILL_N * 4 // 155)
     try:
         r = http_json(base + "/completion",
@@ -870,7 +794,7 @@ def main(argv):
         fila(False, "TTFT (mismo prompt declarado)",
              "la petición falló: " + str(e), "≤ " + f2(TTFT_MAX) + " s")
 
-    # --- fila 4: caché de prefijo entre turnos --------------------------------
+    # --- row 4: prefix cache between turns --------------------------------
     try:
         http_json(base + "/completion",
                   {"prompt": prompt, "n_predict": 1, "cache_prompt": True, "temperature": 0},
@@ -890,7 +814,7 @@ def main(argv):
         fila(False, "caché de prefijo entre turnos",
              "la petición falló: " + str(e), "≥ " + f2(CACHE_MIN) + " % cacheado")
 
-    # --- fila 5: contexto efectivo contra el declarado ------------------------
+    # --- row 5: effective context vs declared -----------------------------
     nctx = props.get("default_generation_settings", {}).get("n_ctx")
     slot_ctx = None
     try:
@@ -903,7 +827,7 @@ def main(argv):
          " (/slots " + str(slot_ctx) + ")",
          "= " + str(ctx_declarado))
 
-    # --- fila 6: visión -------------------------------------------------------
+    # --- row 6: vision ----------------------------------------------------
     try:
         r = http_json(base + "/v1/chat/completions", {
             "model": ALIAS,
@@ -927,7 +851,7 @@ def main(argv):
         fila(False, "visión (imagen 64×64 roja por /v1/chat/completions)",
              "la petición falló: " + str(e), "responde (no error, no vacío)")
 
-    # --- fila 7: VRAM del proceso --------------------------------------------
+    # --- row 7: process VRAM ----------------------------------------------
     if pid is None:
         fila(False, "VRAM del proceso (nvidia-smi --query-compute-apps=used_gpu_memory)",
              "no se encontró el PID del proceso del modelo",
@@ -940,7 +864,7 @@ def main(argv):
              else ("el pid " + str(pid) + " no aparece en nvidia-smi"),
              "≤ " + f2(VRAM_MAX_MIB, 0) + " MiB (11 GiB)")
 
-    # --- fila 8: RSS del proceso ---------------------------------------------
+    # --- row 8: process RSS -----------------------------------------------
     rss_kb = proc_kb(pid, "VmRSS") if pid else None
     if rss_kb is None:
         fila(False, "RSS del proceso (/proc/<pid>/status VmRSS)",
@@ -951,7 +875,7 @@ def main(argv):
              f2(rss_mib, 0) + " MiB (" + str(rss_kb) + " KiB)",
              "≤ " + f2(RSS_MAX_MIB, 0) + " MiB (13,5 GiB)")
 
-    # --- fila 9: swap del proceso (VmSwap), dos muestras ---------------------
+    # --- row 9: process swap (VmSwap), two samples ------------------------
     swap1 = proc_kb(pid, "VmSwap") if pid else None
     if swap0 is None or swap1 is None:
         fila(False, "swap del proceso (/proc/<pid>/status VmSwap)",
@@ -986,12 +910,12 @@ if __name__ == "__main__":
 in
 {
   # ==========================================================================
-  # La variante activa: una opción del módulo (ticket 06)
+  # Active variant (module option)
   # ==========================================================================
 
   options.local-llm.varianteActiva = lib.mkOption {
     type = lib.types.enum variantesModelo;
-    default = "Qwen3.8-Distill-V2.1-Abliterated"; # <- la línea que se cambia
+    default = "Qwen3.8-Distill-V2.1-Abliterated"; # <- the line you change
     example = "I-Compact";
     description = ''
       Variante publicada de la familia que sirve `llm-server` (los pesos salen
@@ -1003,7 +927,7 @@ in
 
   config = {
     # ==========================================================================
-    # El usuario de servicio dueño de la ruta canónica
+    # Service user owning the canonical path
     # ==========================================================================
 
     users.groups.llm = { };
@@ -1016,14 +940,14 @@ in
     };
 
     # ==========================================================================
-    # El motor
+    # The engine
     # ==========================================================================
 
     nixpkgs.config.cudaCapabilities = [ "12.0" ];
     nixpkgs.config.cudaForwardCompat = false;
 
     # ==========================================================================
-    # La ruta canónica
+    # Canonical path
     # ==========================================================================
 
     systemd.tmpfiles.rules = [
@@ -1032,12 +956,12 @@ in
     ];
 
     # ==========================================================================
-    # El servicio y los comandos
+    # Service and commands
     # ==========================================================================
 
     environment.systemPackages = [ llm-pull llm-serve llm-check motor ];
 
-    # Alias rápidos para encender/apagar el LLM bajo demanda y liberar VRAM
+    # Quick aliases to start/stop the LLM on demand and free VRAM.
     environment.shellAliases = {
       llm-on = "sudo systemctl start llm-server";
       llm-off = "sudo systemctl stop llm-server";
@@ -1047,14 +971,13 @@ in
     systemd.services.llm-server = {
       description = "llama.cpp de llm-local: la API compatible con OpenAI del alias ${alias}";
 
-      # SIN wantedBy: el servicio queda en modo manual (on-demand) y NO arranca
-      # automáticamente al encender el portátil.
+      # No wantedBy: manual, on-demand service; it does NOT start at boot.
       after = [ "local-fs.target" "nvidia-persistenced.service" ];
 
       startLimitIntervalSec = 600;
       startLimitBurst = 3;
 
-      # Variables para el servicio (sin EAGER para no inflar el VmRSS por encima de 13,5 GiB)
+      # No EAGER: keeps VmRSS under 13.5 GiB.
       environment = {
         CUDA_VISIBLE_DEVICES = "0";
       };
@@ -1064,29 +987,25 @@ in
         User = "llm";
         Group = "llm";
 
-        # Un hilo por núcleo físico, repartido entre los dos CCD. Confinarlos a
-        # CCD0 medía 52,75 tok/s contra 59,80 de media agrupada (+8,2 %) con el
-        # mismo reparto y la misma aceptación; con `-t 16` sin mover esto se cae
-        # al caso peor (50,61 tok/s).
+        # One thread per physical core across both CCDs. Confined to CCD0 it
+        # measured 52.75 tok/s vs 59.80 grouped (+8.2 %) with the same split
+        # and acceptance; `-t 16` without this falls to the worst case (50.61).
         #
-        # Se deja como superconjunto de los 16 núcleos (las 32 CPU lógicas), no
-        # como la lista exacta de los físicos: `CPUAffinity = "0-15"` se midió con
-        # el mismo protocolo (ABBA, 6 corridas por instancia, mismo `draft` y misma
-        # VRAM) y da 45,34 tok/s contra 59,11 — un 30,4 % peor. `-t` fija los hilos
-        # de cómputo, no los auxiliares (planificador, HTTP, mmproj), y esos
-        # necesitan holgura.
+        # Left as the superset of all 32 logical CPUs, not the exact physical
+        # list: `CPUAffinity = "0-15"` measured 45.34 vs 59.11 tok/s (30.4 %
+        # worse). `-t` pins compute threads, not auxiliaries (scheduler, HTTP,
+        # mmproj), and those need headroom.
         CPUAffinity = "0-15 16-31";
 
-        # Permite fijar páginas en RAM sin bloquear el kernel
+        # Allow page locking without blocking the kernel.
         LimitMEMLOCK = "infinity";
 
-        # Protege al servidor frente a cambios bruscos de prioridad de ananicy-cpp
+        # Shield the server from ananicy-cpp priority changes.
         OOMScoreAdjust = -500;
 
-        # Los tres archivos de la variante activa: el peso principal, su
-        # `mmproj` y —cuando la familia lo publica aparte— el cabezal MTP. Un
-        # archivo ausente o con el hash cambiado deja el servicio sin arrancar,
-        # con el esperado en el journal.
+        # All three files of the active variant: main weight, `mmproj` and —
+        # when published separately — the MTP head. A missing file or a changed
+        # hash leaves the service down with the expectation in the journal.
         ExecStartPre = [
           "${llm-pull}/bin/llm-pull --check ${varianteActiva}"
           "${llm-pull}/bin/llm-pull --check ${variante.mmproj}"

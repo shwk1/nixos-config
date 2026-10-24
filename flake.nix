@@ -2,6 +2,7 @@
   description = "Configuration NixOS";
 
   inputs = {
+    # --- Core ---
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
     nixos-hardware = {
       url = "github:NixOS/nixos-hardware/master";
@@ -16,6 +17,7 @@
     home-manager.url = "github:nix-community/home-manager";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
 
+    # --- Desktop ---
     plasma-manager = {
       url = "github:nix-community/plasma-manager";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -37,7 +39,8 @@
       inputs.home-manager.follows = "home-manager";
     };
 
-    # Repositorio para Kenku FM
+    # --- Tools ---
+    # Kenku FM package source.
     kenku-pkgs = {
       url = "github:DanielTallon/nix-packages";
       inputs.nixpkgs.follows = "nixpkgs";

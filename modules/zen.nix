@@ -14,7 +14,7 @@
         };
       };
 
-      # === Privacidad ===
+      # --- Privacy ---
       DisableAppUpdate = true;
       DisableFeedbackCommands = true;
       DisableFirefoxStudies = true;
@@ -30,11 +30,10 @@
         Fingerprinting = true;
       };
 
-      # El purgado diario de rastreadores de ETP clasifica google.com y
-      # youtube.com como rastreadores (content-track-digest256) y borra su
-      # estado cuando no hay interacción registrada: la cuenta volvía a pedir
-      # contraseña. Un permiso de cookie "allow" exime al origen del purgado
-      # y además desactiva el aislamiento TCP (dFPI) para él.
+      # ETP's daily tracker purge treats google.com and youtube.com as
+      # trackers (content-track-digest256) and wipes their state when idle,
+      # which logged the accounts out. A cookie "allow" entry exempts the
+      # origin from the purge and disables TCP isolation (dFPI) for it.
       Cookies = {
         Allow = [
           "https://google.com"
@@ -49,9 +48,9 @@
     };
   };
 
-  # Módulo de Zen (beta) desde el flake comunitario
+  # Zen module from the community flake.
   imports = [ inputs.zen-browser.homeModules.default ];
 
-  # Stylix: aplica el tema al perfil por defecto de Zen
+  # Apply the Stylix theme to Zen's default profile.
   stylix.targets.zen-browser.profileNames = [ "default" ];
 }

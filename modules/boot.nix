@@ -1,17 +1,17 @@
 { config, pkgs, lib, ... }:
 
 {
-boot.kernelParams = [
+  boot.kernelParams = [
     # --- Video & Display ---
     "nvidia-drm.modeset=1"
     "nvidia-drm.fbdev=1"
     "nvidia.NVreg_TemporaryFilePath=/var/tmp"
     "amd_pstate=active"
 
-    # --- Estabilidad CUDA / LLM ---
+    # --- CUDA / LLM stability ---
     "nvidia_uvm.uvm_disable_hmm=1"
 
-    # --- ASUS & HID Quirks ---
+    # --- ASUS & HID quirks ---
     "initcall_blacklist=acpi_cpufreq"
     "asus_wmi.fnlock_default=1"
     "usbhid.quirks=0x0B05:0x19B6:0x40"
@@ -19,8 +19,8 @@ boot.kernelParams = [
     "snd_hda_intel.model=asus-g713"
     "usbcore.autosuspend=-1"
 
-    # --- Estabilidad de Hardware ---
-    # Se elimina acpi_enforce_resources=lax porque causa colisiones con el EC térmico de ASUS
+    # --- Hardware stability ---
+    # acpi_enforce_resources=lax is omitted: it collides with the ASUS thermal EC.
     "processor.max_cstate=1"
     "idle=nomwait"
     "iommu=pt"
@@ -29,7 +29,7 @@ boot.kernelParams = [
     "quiet"
   ];
 
-  # Bloqueamos sp5100_tco y amdgpu/amdkfd (ya que el MUX físico está en modo Dedicated NVIDIA)
+  # sp5100_tco and amdgpu/amdkfd are blacklisted: the MUX runs in Dedicated NVIDIA mode.
   boot.blacklistedKernelModules = [
     "sp5100_tco"
     "amdgpu"
@@ -37,7 +37,7 @@ boot.kernelParams = [
   ];
 
   boot.initrd.kernelModules = [
-    # Se retira "amdgpu" del initrd porque el MUX está en AsusMuxDgpu (pantallas en NVIDIA)
+    # amdgpu is not loaded in initrd: the MUX routes the displays to NVIDIA.
     "nvidia"
     "nvidia_modeset"
     "nvidia_uvm"
@@ -50,7 +50,7 @@ boot.kernelParams = [
     "asus-nb-wmi"
     "asus-wmi"
     "ntsync"
-    "ath12k" # Driver Qualcomm QCNCM865 (Wi-Fi 7 / FastConnect 7800)
+    "ath12k" # Qualcomm QCNCM865 (Wi-Fi 7 / FastConnect 7800)
   ];
 
   boot.initrd.availableKernelModules = [
@@ -76,7 +76,7 @@ boot.kernelParams = [
 
   boot.kernelPackages = pkgs.linuxPackages_zen;
 
-  # Nivel 4 permite registrar errores Xid de NVIDIA y fallos PCIe en journalctl
+  # Level 4 keeps NVIDIA Xid errors and PCIe failures in the journal.
   boot.consoleLogLevel = 4;
   boot.initrd.verbose = false;
 }

@@ -6,17 +6,17 @@
   ];
 
   # ============================================================================
-  # INSTALACIÓN DEL PLASMOID Y PRESETS DE PANEL COLORIZER
+  # Plasmoid install and Panel Colorizer presets
   # ============================================================================
-  # Enlace directo a la carpeta package (donde reside metadata.json)
+  # Direct link to the package folder (contains metadata.json).
   xdg.dataFile."plasma/plasmoids/luisbocanegra.panel.colorizer".source =
     "${inputs.plasma-panel-colorizer}/package";
 
-  # Enlace secundario sin puntos por compatibilidad con nombres de upstream
+  # Dotless alias kept for upstream naming compatibility.
   xdg.dataFile."plasma/plasmoids/luisbocanegra.panelcolorizer".source =
     "${inputs.plasma-panel-colorizer}/package";
 
-  # Declarar presets y configuración global de Panel Colorizer
+  # Global config and presets for Panel Colorizer.
   xdg.configFile."panel-colorizer/settings.json".source = ./config/settings.json;
   xdg.configFile."panel-colorizer/presets/Main Setup/settings.json".source = ./config/presets/Main_Setup/settings.json;
   xdg.configFile."panel-colorizer/presets/Main Setup/preview.png".source = ./config/presets/Main_Setup/preview.png;
@@ -24,7 +24,7 @@
   xdg.configFile."panel-colorizer/presets/Main Blur/preview.png".source = ./config/presets/Main_Blur/preview.png;
 
   # ============================================================================
-  # CONFIGURACIÓN DE KDE PLASMA
+  # KDE Plasma configuration
   # ============================================================================
   programs.plasma = {
     enable = true;
@@ -62,11 +62,11 @@
     };
 
     # ==========================================================================
-    # ARQUITECTURA DE DOS PANELES (TOP + BOTTOM)
+    # Two-panel layout (top + bottom)
     # ==========================================================================
     panels = [
       # ------------------------------------------------------------------------
-      # 1. PANEL SUPERIOR (Status Bar con Píldoras / Islas y Sensores HUD)
+      # 1. Top panel: status bar with pills and HUD sensors.
       # ------------------------------------------------------------------------
       {
         location = "top";
@@ -75,10 +75,10 @@
         floating = true;
 
         widgets = [
-          # Motor de estilo (con el ID exacto que indexa Plasma)
+          # Style engine (exact ID Plasma indexes).
           "luisbocanegra.panel.colorizer"
 
-          # ISLA IZQUIERDA: Menú Kickoff
+          # Left island: Kickoff menu.
           {
             kickoff = {
               sortAlphabetically = true;
@@ -86,16 +86,16 @@
             };
           }
 
-          # Sensores circulares de recursos (Estilo HUD cyberpunk de la referencia)
+          # Circular resource sensors (HUD style).
           "org.kde.plasma.systemmonitor.cpu"
           "org.kde.plasma.systemmonitor.memory"
           "org.kde.plasma.systemmonitor.diskusage"
           "org.kde.plasma.systemmonitor.net"
 
-          # Separador elástico central (empuja todo el estado hacia la derecha)
+          # Elastic central spacer: pushes the status cluster right.
           "org.kde.plasma.panelspacer"
 
-          # ISLA DERECHA: Bandeja del sistema
+          # Right island: system tray.
           {
             systemTray = {
               items = {
@@ -109,10 +109,10 @@
             };
           }
 
-          # Separador delimitador
+          # Divider.
           "org.kde.plasma.panelspacer"
 
-          # Clima + Reloj a 2 líneas
+          # Weather and two-line clock.
           "org.kde.plasma.weather"
           {
             digitalClock = {
@@ -126,16 +126,16 @@
             };
           }
 
-          # Separador delimitador
+          # Divider.
           "org.kde.plasma.panelspacer"
 
-          # Papelera
+          # Trash.
           "org.kde.plasma.trash"
         ];
       }
 
       # ------------------------------------------------------------------------
-      # 2. PANEL INFERIOR (Dock Flotante centrado para aplicaciones)
+      # 2. Bottom panel: floating centered dock.
       # ------------------------------------------------------------------------
       {
         location = "bottom";
@@ -145,7 +145,7 @@
         hiding = "dodgewindows";
 
         widgets = [
-          # Barra de aplicaciones centradas estilo Dock
+          # Dock-style task bar.
           {
             iconTasks = {
               launchers = [
@@ -162,13 +162,13 @@
     ];
 
     # ==========================================================================
-    # AJUSTES DE KWIN ESTABLES & FORCE BLUR
+    # KWin: latency and blur
     # ==========================================================================
     configFile = {
       "kdeglobals"."KDE"."SingleClick" = false;
       "kwinrc"."Compositing"."LatencyPolicy" = "Low";
 
-      # Desenfoque esmerilado monocromático estilo My Rice
+      # Monochrome frosted blur (My Rice style).
       "kwinrc"."Plugins"."blurEnabled" = true;
       "kwinrc"."Plugins"."forceblurEnabled" = true;
       "kwinrc"."Effect-forceblur"."blurMatching" = true;

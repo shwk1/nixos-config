@@ -19,16 +19,16 @@
   ];
 
   # ============================================================================
-  # GENERAL CONFIGURATION
+  # General
   # ============================================================================
   networking.hostName = "nixos";
-  networking.networkmanager= {
+  networking.networkmanager = {
     enable = true;
     wifi.powersave = false;
   };
   time.timeZone = "America/Santiago";
 
-  # === Compatibilidad de Binarios Externos (LSP, VSCode, NodeJS) ===
+  # --- nix-ld: unpatched binaries (LSP servers, VS Code, Node) ---
   programs.nix-ld.enable = true;
 
   programs.xwayland.enable = true;
@@ -41,8 +41,7 @@
     AttrEventCode=-REL_WHEEL_HI_RES;-REL_HWHEEL_HI_RES;
   '';
 
-  
-  # === Localization ===
+  # --- Locale ---
   i18n.defaultLocale = "en_US.UTF-8";
   i18n.extraLocaleSettings = {
     LC_ADDRESS = "es_CL.UTF-8";
@@ -56,12 +55,12 @@
     LC_TIME = "es_CL.UTF-8";
   };
 
-  # === Red ===
+  # --- Network ---
   networking.nameservers = [ "1.1.1.1" "8.8.8.8" ];
   networking.firewall = {
     enable = true;
-    # 80/443/3000 no tenían nada escuchando. 3080 (DSH web) y 8080 (LLM) son
-    # loopback: el puerto solo sirve si algún día se cambia su bind.
+    # 3080 (DSH web) and 8080 (LLM) bind to loopback, so this only matters if
+    # their bind address changes. 80/443/3000 had no listeners.
     allowedTCPPorts = [ 3080 8080 ];
     allowedUDPPorts = [ 4950 4955 2302 2303 ];
     allowedUDPPortRanges = [ { from = 27000; to = 27050; } ];
@@ -72,7 +71,7 @@
   hardware.enableRedistributableFirmware = true;
 
   # ============================================================================
-  # USERS & SYSTEM
+  # Users and system
   # ============================================================================
   programs.zsh.enable = true;
   users.users.shwki = {
@@ -82,8 +81,8 @@
     extraGroups = [ "networkmanager" "wheel" "gamemode" "video" "render" "input" ];
     packages = with pkgs; [ kdePackages.kate ];
   };
-  
-  # === Nix Helper (nh) CLI ===
+
+  # --- nh (Nix helper) ---
   programs.nh = {
     enable = true;
     clean = {
@@ -93,11 +92,11 @@
     flake = "/home/shwki/nixos-config";
   };
 
-  # === Automatic Garbage Collection & Store Optimisation ===
-  nix.gc.automatic = false; # Gestionado por programs.nh.clean
+  # --- Garbage collection ---
+  nix.gc.automatic = false; # handled by programs.nh.clean
   nix.optimise.automatic = true;
 
-  # === Auto Process Tuning for Gaming and Desktop (Ananicy) ===
+  # --- Ananicy (priority tuning for games and desktop) ---
   services.ananicy = {
     enable = true;
     package = pkgs.ananicy-cpp;
@@ -107,6 +106,5 @@
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
   nixpkgs.config.allowUnfree = true;
   system.stateVersion = "25.11";
-
 
 }

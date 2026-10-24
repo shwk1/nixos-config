@@ -2,7 +2,7 @@
 
 {
   # ============================================================================
-  # Packages for Niri and KDE
+  # System packages (fonts, audio)
   # ============================================================================
   environment.systemPackages = with pkgs; [
     pavucontrol
@@ -14,7 +14,7 @@
   ];
 
   # ============================================================================
-  # HOME MANAGER
+  # Home Manager
   # ============================================================================
   home-manager.users.shwki = { config, pkgs, lib, ... }: {
     imports = [
@@ -44,13 +44,13 @@
     };
 
 
-    # === HERMES AGENT ===
+    # --- Hermes Agent ---
     programs.hermes-agent = {
       enable = true;
       desktop.enable = true;
     };
 
-    # === TERMINAL (Monochrome Cyberpunk / My Rice) ===
+    # --- Terminal (monochrome, My Rice) ---
     programs.kitty = {
       enable = true;
       settings = {
@@ -162,13 +162,13 @@
     '';
 
 
-    # === SHELL & TOOLS ===
+    # --- Shell & tools ---
     programs.btop = {
       enable = true;
       package = pkgs.btop.override { cudaSupport = true; };
 
       settings = {
-        update_ms = 1000; # Subido de 100ms a 1000ms para no saturar NVML/GSP durante inferencia CUDA
+        update_ms = 1000; # 1000ms: avoids saturating NVML/GSP during CUDA inference.
         use_gpu = true;
         show_gpu = true;
         gpu_proc_stats = true;
@@ -179,7 +179,7 @@
     programs.starship.enableZshIntegration = true;
     programs.ranger.enable = true;
 
-    # === SHELL (Zsh) ===
+    # --- Zsh ---
     programs.zsh = {
       enable = true;
       enableCompletion = true;
@@ -198,7 +198,7 @@
       };
     };
 
-    #=== MangoHud ===
+    # --- MangoHud ---
 
     programs.mangohud = {
       enable = true;
@@ -228,7 +228,7 @@
         frame_timing = true;
         fps_limit = "160,120,60";
 
-        # Otros
+        # Misc
         ram = true;
         vram = true;
         battery = true;
@@ -236,7 +236,7 @@
       };
     };
 
-    # === Git ===
+    # --- Git ---
 
     programs.git = {
       enable = true;
@@ -248,7 +248,7 @@
       };
     };
 
-    # === Config Fixes ===
+    # --- Config fixes ---
     xdg.configFile."mimeapps.list".force = true;
   };
 }
