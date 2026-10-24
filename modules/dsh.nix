@@ -27,7 +27,8 @@ let
       elif [ -x "$HOME/.npm-global/bin/dsh" ]; then
         exec "$HOME/.npm-global/bin/dsh" "$@"
       else
-        exec ${pkgs.nodejs_22}/bin/npx --yes @deepseek-ai/dsh@0.2.0-rc.2 "$@"
+        # Sin pin: una versión fija aquí envejece y arranca una DSH vieja.
+        exec ${pkgs.nodejs_22}/bin/npx --yes @deepseek-ai/dsh@latest "$@"
       fi
     '';
   };

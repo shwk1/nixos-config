@@ -32,7 +32,6 @@
         nordzy-cursor-theme
         kdePackages.qtstyleplugin-kvantum
         libsForQt5.qtstyleplugin-kvantum
-        supergfxctl-plasmoid
       ];
 
     home.sessionPath = [ "$HOME/.local/bin" "$HOME/.npm-global/bin" ];
@@ -57,12 +56,10 @@
       settings = {
         background = "#000000";
         foreground = "#ffffff";
-        background_opacity = pkgs.lib.mkForce "0.85";
         background_blur = 20;
         dynamic_background_opacity = "yes";
         confirm_os_window_close = 0;
         font_family = "JetBrains Mono Nerd Font";
-        font_size = 11;
         cursor_shape = "beam";
         cursor_blink_interval = "0.5";
         window_padding_width = 10;
