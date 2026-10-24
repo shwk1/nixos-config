@@ -2,7 +2,7 @@
 
 {
   # ============================================================================
-  # 1. SOUND (Pipewire)
+  # Sound (PipeWire)
   # ============================================================================
 
   security.rtkit.enable = true;
@@ -22,21 +22,22 @@
     };
   };
 
-  #=== graphics ===
+  # --- Graphics ---
   hardware.graphics = {
     enable = true;
 
     enable32Bit = true;
   };
 
-  # === zram ===
+  # --- zram ---
   zramSwap = {
     enable = true;
     memoryPercent = 50;
     algorithm = "zstd";
   };
+
   # ============================================================================
-  # 2. WoL & USB Persistence
+  # Wake-on-LAN and USB persistence
   # ============================================================================
 
   environment.systemPackages = [ pkgs.ethtool ];
@@ -60,11 +61,11 @@
     };
   };
 
-  # Thunderbolt / USB4 support
+  # Thunderbolt / USB4 support.
   services.hardware.bolt.enable = true;
 
   # ============================================================================
-  # 4. DRAWING TABLET (OpenTabletDriver for Huion Kamvas)
+  # Drawing tablet (OpenTabletDriver for Huion Kamvas)
   # ============================================================================
   hardware.opentabletdriver = {
     enable = true;
@@ -72,7 +73,7 @@
   };
 
   # ============================================================================
-  # 3. BTRFS MAINTENANCE
+  # Btrfs maintenance
   # ============================================================================
   services.btrfs.autoScrub = {
     enable = true;

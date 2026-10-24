@@ -1,8 +1,8 @@
-# modules/dsh.nix — DeepSeek Harness (DSH) Agent Runtime & Web UI
+# modules/dsh.nix — DeepSeek Harness (DSH) agent runtime and web UI.
 #
-# DSH es el framework de orquestación y runtime multi-agente modular basado en Cordis.
-# Proporciona interfaz Web (puerto 3080), CLI (dsh), soporte multi-proveedor,
-# herramientas de navegador (CDP) y gestión de plugins/skills.
+# DSH is a modular multi-agent orchestration runtime built on Cordis. It
+# provides a web UI (port 3080), the `dsh` CLI, multi-provider support,
+# browser tools (CDP) and plugin/skill management.
 
 { config, pkgs, lib, ... }:
 
@@ -20,14 +20,14 @@ let
     text = ''
       export DSH_HOME="''${DSH_HOME:-$HOME/.dsh}"
       export DSH_BROWSER_CHROME_PATH="''${DSH_BROWSER_CHROME_PATH:-${pkgs.chromium}/bin/chromium}"
-      
+
       DSH_JS="$HOME/.npm-global/lib/node_modules/@deepseek-ai/dsh/lib/bin.js"
       if [ -f "$DSH_JS" ]; then
         exec ${pkgs.nodejs_22}/bin/node --expose-internals "$DSH_JS" "$@"
       elif [ -x "$HOME/.npm-global/bin/dsh" ]; then
         exec "$HOME/.npm-global/bin/dsh" "$@"
       else
-        # Sin pin: una versión fija aquí envejece y arranca una DSH vieja.
+        # No pin: a fixed version ages and boots an old DSH.
         exec ${pkgs.nodejs_22}/bin/npx --yes @deepseek-ai/dsh@latest "$@"
       fi
     '';
@@ -45,10 +45,10 @@ let
   };
 in
 {
-  # Puerto 3080 para la Web UI de DSH y acceso en red local
+  # Port 3080 for the DSH web UI.
   networking.firewall.allowedTCPPorts = [ 3080 ];
 
-  # Asegurar compatibilidad para binarios dinámicos y carriers
+  # Unpatched dynamic binaries and carriers.
   programs.nix-ld.enable = true;
 
   environment.systemPackages = with pkgs; [

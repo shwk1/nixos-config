@@ -1,10 +1,9 @@
 { config, pkgs, inputs, ... }:
 
 let
-  # dwproton (Dawn Winery): fork de Proton basado en Proton-CachyOS; no está en
-  # nixpkgs, así que se empaqueta aquí. El hash es de fetchzip (árbol ya
-  # descomprimido, sin el directorio raíz) y el tarball verifica contra el
-  # sha512 oficial de la release: 7d117a56…e8f3e4.
+  # dwproton (Dawn Winery) is a Proton-CachyOS fork not packaged in nixpkgs.
+  # The hash is fetchzip's (unpacked tree, no root directory) and matches the
+  # release's official sha512: 7d117a56…e8f3e4.
   dwproton = pkgs.stdenvNoCC.mkDerivation {
     pname = "dwproton";
     version = "11.0-14";
@@ -18,7 +17,7 @@ let
     dontConfigure = true;
     dontBuild = true;
 
-    # programs.steam.extraCompatPackages busca la salida "steamcompattool".
+    # programs.steam.extraCompatPackages looks for the "steamcompattool" output.
     outputs = [ "out" "steamcompattool" ];
 
     installPhase = ''
@@ -26,8 +25,8 @@ let
       echo "dwproton: usar programs.steam.extraCompatPackages" > $out
       mkdir -p $steamcompattool
       ln -s $src/* $steamcompattool/
-      # Steam lee un vdf real: se copia y se le quita el sufijo de arquitectura
-      # para que en el desplegable se vea «dwproton-11.0-14».
+      # Steam reads a real vdf: copy it and strip the architecture suffix so
+      # the dropdown shows "dwproton-11.0-14".
       rm $steamcompattool/compatibilitytool.vdf
       cp $src/compatibilitytool.vdf $steamcompattool
       substituteInPlace $steamcompattool/compatibilitytool.vdf \

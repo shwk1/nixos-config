@@ -1,4 +1,4 @@
-{ config, pkgs, lib,  ... }:
+{ config, pkgs, lib, ... }:
 
 {
   # ============================================================================
@@ -6,13 +6,13 @@
   # ============================================================================
   services.displayManager.sddm = {
     enable = true;
-    wayland.enable =  true;
+    wayland.enable = true;
   };
 
   services.desktopManager.plasma6.enable = true;
   services.displayManager.defaultSession = lib.mkForce "plasma";
 
-  # KDE Connect (integración con smartphone y apertura automática de puertos)
+  # KDE Connect: phone integration and automatic port opening.
   programs.kdeconnect.enable = true;
 
   services.xserver = {
@@ -44,7 +44,7 @@
   };
 
   # ============================================================================
-  # Services & Connectivity
+  # Services & connectivity
   # ============================================================================
   hardware.bluetooth = {
     enable = true;
@@ -57,11 +57,11 @@
     NIXOS_OZONE_WL = "1";
     MOZ_ENABLE_WAYLAND = "1";
     ELECTRON_OZONE_PLATFORM_HINT = "auto";
-    # Hermes Desktop (NVIDIA + Wayland): el binario trae un fallback que rutea ANGLE
-    # por SwiftShader (render por SOFTWARE) y lo deja PEGADO en
-    # ~/.config/Hermes/nvidia-egl-fallback.json. Como el paquete reporta version
-    # 0.0.0, ese marcador nunca expira y la app queda acelerada por CPU
-    # (~10 nucleos al 100%). Con esto la app siempre reintenta GL por hardware.
+    # Hermes Desktop (NVIDIA + Wayland) ships a fallback that routes ANGLE
+    # through SwiftShader (software rendering) and persists it in
+    # ~/.config/Hermes/nvidia-egl-fallback.json. The package reports version
+    # 0.0.0, so the marker never expires and the app stays CPU-bound. This
+    # forces a hardware GL retry.
     HERMES_DESKTOP_NVIDIA_SWIFTSHADER = "0";
   };
 

@@ -1,13 +1,13 @@
 { pkgs, inputs, ... }:
 
 {
-  # Allow unFree packages
+  # Allow unfree packages.
   nixpkgs.config.allowUnfree = true;
 
   programs.gpu-screen-recorder.enable = true;
 
   environment.systemPackages = with pkgs; [
-    # === System & Terminal ===
+    # --- System & terminal ---
     neovim
     wget
     curl
@@ -22,13 +22,13 @@
     lshw
     mold
 
-    # === LazyVim Dependencies ===
+    # --- LazyVim dependencies ---
     ripgrep
     fd
     unzip
     lua-language-server
 
-    # === Develop ===
+    # --- Development ---
     gcc
     gnumake
     p7zip
@@ -41,7 +41,7 @@
       pygobject3
     ]))
 
-    # === Graphic Utils ===
+    # --- Graphics utilities ---
     krita
     grim
     slurp
@@ -52,7 +52,7 @@
     obsidian
     rclone
 
-    #=== Some apps... ===
+    # --- Apps ---
     heroic
     pear-desktop
     obs-studio
@@ -68,12 +68,12 @@
         makeWrapper ${kenkuOrig}/bin/kenku-fm $out/bin/kenku-fm \
           --add-flags "--disable-gpu"
       '';
-    }) # <-- Kenku FM con --disable-gpu por defecto
+    }) # Kenku FM: forced --disable-gpu.
     inputs.antigravity.packages.${pkgs.stdenv.hostPlatform.system}.google-antigravity-ide
-    #=== AI Coding & Agents ===
+    # --- AI coding & agents ---
     opencode
     opencode-desktop
-    #=== Gaming ===
+    # --- Gaming ---
     (prismlauncher.override {
       jdks = [
         temurin-bin-8
@@ -83,19 +83,19 @@
       ];
     })
 
-    #=== Audio ===
+    # --- Audio ---
     easyeffects
     wireplumber
     nicotine-plus
 
-    #=== Others ===
+    # --- Others ---
     w3m
     rimsort
     cloudflare-warp
 
-    #=== Scripts & Patches ===
+    # --- Scripts & patches ---
 
-    # Patch Tidal
+    # Tidal: disable GPU.
     (pkgs.symlinkJoin {
       name = "tidal-hifi";
       paths = [ pkgs.tidal-hifi ];
@@ -103,7 +103,7 @@
       postBuild = ''wrapProgram $out/bin/tidal-hifi --add-flags "--disable-gpu"'';
     })
 
-    # Script Backup
+    # usbackup: copy this repo to the USB drive.
     (pkgs.writeShellScriptBin "usbackup" ''
         TIMESTAMP=$(date +%Y-%m-%d_%H-%M)
         USB_ROOT="/run/media/shwki/NIX_BACKUPS"

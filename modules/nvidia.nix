@@ -7,7 +7,7 @@
     pkgs.nvtopPackages.full
   ];
 
-  # Asegura que los comandos de CUDA lanzados en sesión de usuario ignoren la iGPU AMD
+  # CUDA commands launched in a user session must ignore the AMD iGPU.
   environment.sessionVariables = {
     CUDA_VISIBLE_DEVICES = "0";
     CUDA_MODULE_LOADING = "EAGER";
@@ -27,15 +27,15 @@
       finegrained = false;
     };
 
-    # Activado: es la única vía para pasar de los 65 W por defecto. El SBIOS de este
-    # chasis soporta Dynamic Boost («Notebook Dynamic Boost: Supported») y el EC ya
-    # concede 115 W de TGP + 25 W de boost. Coste asumido: ruido NVRM/SBIOS en el journal.
+    # Only way past the default 65 W. This chassis' SBIOS supports Dynamic
+    # Boost and the EC already allows 115 W TGP + 25 W boost. Cost: NVRM/SBIOS
+    # noise in the journal.
     dynamicBoost.enable = true;
 
-    # PRIME Offload: Desactivado porque el MUX Switch físico del portátil está configurado
-    # en modo Dedicated (AsusMuxDgpu). En este modo, todas las pantallas (eDP y HDMI) están
-    # conectadas exclusivamente a la GPU NVIDIA RTX 5070 Ti. Forzar offload confunde a
-    # Xwayland haciéndole creer que la AMD iGPU (sin pantallas conectadas) es la primaria.
+    # PRIME offload is off: the hardware MUX is in Dedicated mode
+    # (AsusMuxDgpu), so every display (eDP and HDMI) hangs off the RTX 5070 Ti.
+    # Forcing offload would make Xwayland believe the AMD iGPU (no displays) is
+    # primary.
     prime = {
       offload = {
         enable = false;
