@@ -7,13 +7,18 @@
     package = pkgs.searxng;
     redisCreateLocally = true;
 
+    # El secreto no vive acá ni en el store (world-readable): systemd lo lee como
+    # root de este env file (0400, fuera del repo) y `searx-init` sustituye
+    # `$SEARXNG_SECRET` con envsubst al generar settings.yml en /run/searx.
+    environmentFile = "/var/lib/searx/searx.env";
+
     settings = {
       # Configuración del servidor
       server = {
         port = 8888;
         bind_address = "127.0.0.1";
-        # Genera una clave aleatoria (ej: con `openssl rand -hex 32`)
-        secret_key = "78a37b6c6a7fafa87e1a848534edf0fd29541ed49a8f778d9a0ff8c291df7888";
+        # Sustituida por envsubst desde $SEARXNG_SECRET del environmentFile
+        secret_key = "$SEARXNG_SECRET";
       };
 
       # Opciones generales de búsqueda

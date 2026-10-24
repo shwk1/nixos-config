@@ -17,7 +17,11 @@
   # HOME MANAGER
   # ============================================================================
   home-manager.users.shwki = { config, pkgs, lib, ... }: {
-    imports = [./plasma.nix ];
+    imports = [
+      ./plasma.nix
+      ./zen.nix
+      inputs.hermes-agent.homeManagerModules.default
+    ];
     home.stateVersion = "25.11";
     home.packages = with pkgs;
       [
@@ -27,9 +31,11 @@
         nordzy-icon-theme
         nordzy-cursor-theme
         kdePackages.qtstyleplugin-kvantum
-      libsForQt5.qtstyleplugin-kvantum
-      supergfxctl-plasmoid
-    ];
+        libsForQt5.qtstyleplugin-kvantum
+        supergfxctl-plasmoid
+      ];
+
+    home.sessionPath = [ "$HOME/.local/bin" "$HOME/.npm-global/bin" ];
 
     home.sessionVariables = {
       NIXOS_OZONE_WL = "1";
@@ -38,6 +44,12 @@
       TERMINAL = "kitty";
     };
 
+
+    # === HERMES AGENT ===
+    programs.hermes-agent = {
+      enable = true;
+      desktop.enable = true;
+    };
 
     # === TERMINAL (Monochrome Cyberpunk / My Rice) ===
     programs.kitty = {
@@ -159,7 +171,7 @@
       package = pkgs.btop.override { cudaSupport = true; };
 
       settings = {
-        update_ms = 100;
+        update_ms = 1000; # Subido de 100ms a 1000ms para no saturar NVML/GSP durante inferencia CUDA
         use_gpu = true;
         show_gpu = true;
         gpu_proc_stats = true;
@@ -185,6 +197,7 @@
         ls = "eza -1 --icons=auto";
         rebuild = "nh os switch /home/shwki/nixos-config";
         cleargb = "nh clean all";
+        fastfetch = "/home/shwki/.config/fastfetch/gif-ascii/fastfetch-gif.sh";
       };
     };
 
@@ -226,9 +239,6 @@
       };
     };
 
-
-
-
     # === Git ===
 
     programs.git = {
@@ -240,8 +250,6 @@
         };
       };
     };
-
-
 
     # === Config Fixes ===
     xdg.configFile."mimeapps.list".force = true;

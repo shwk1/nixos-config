@@ -7,10 +7,6 @@
   programs.gpu-screen-recorder.enable = true;
 
   environment.systemPackages = with pkgs; [
-    # === Browsers ===
-    vivaldi
-    vivaldi-ffmpeg-codecs
-
     # === System & Terminal ===
     neovim
     wget
@@ -40,8 +36,13 @@
     (rust-bin.stable.latest.default.override {
       extensions = [ "rust-src" "rust-analyzer" "clippy" "rustfmt" ];
     })
+    (python3.withPackages (ps: with ps; [
+      dbus-python
+      pygobject3
+    ]))
 
     # === Graphic Utils ===
+    krita
     grim
     slurp
     wl-clipboard
@@ -50,16 +51,28 @@
     pywal
     obsidian
     rclone
-    xwayland-satellite
-    xwayland
 
     #=== Some apps... ===
     heroic
     pear-desktop
     obs-studio
     gpu-screen-recorder-gtk
-    inputs.kenku-pkgs.packages.${pkgs.stdenv.hostPlatform.system}.kenku-fm # <-- Kenku FM
+    (let
+      kenkuOrig = inputs.kenku-pkgs.packages.${pkgs.stdenv.hostPlatform.system}.kenku-fm;
+    in pkgs.symlinkJoin {
+      name = "kenku-fm";
+      paths = [ kenkuOrig ];
+      nativeBuildInputs = [ pkgs.makeWrapper ];
+      postBuild = ''
+        rm $out/bin/kenku-fm
+        makeWrapper ${kenkuOrig}/bin/kenku-fm $out/bin/kenku-fm \
+          --add-flags "--disable-gpu"
+      '';
+    }) # <-- Kenku FM con --disable-gpu por defecto
     inputs.antigravity.packages.${pkgs.stdenv.hostPlatform.system}.google-antigravity-ide
+    #=== AI Coding & Agents ===
+    opencode
+    opencode-desktop
     #=== Gaming ===
     (prismlauncher.override {
       jdks = [

@@ -43,6 +43,11 @@
 
   services.udev.extraRules = ''
     ACTION=="add", SUBSYSTEM=="net", KERNEL=="enp3s0", RUN+="${pkgs.ethtool}/bin/ethtool -s enp3s0 wol g"
+
+    # Huion Kamvas 22 Gen 3 (GS2203 / 256c:2015)
+    KERNEL=="hidraw*", ATTRS{idVendor}=="256c", ATTRS{idProduct}=="2015", MODE="0666", TAG+="uaccess", TAG+="udev-acl"
+    SUBSYSTEM=="usb", ATTRS{idVendor}=="256c", ATTRS{idProduct}=="2015", MODE="0666", TAG+="uaccess", TAG+="udev-acl"
+    SUBSYSTEM=="input", ATTRS{idVendor}=="256c", ATTRS{idProduct}=="2015", ENV{ID_INPUT}="1", ENV{ID_INPUT_TABLET}="1"
   '';
 
   systemd.services.wol-enp3s0 = {
@@ -57,6 +62,14 @@
 
   # Thunderbolt / USB4 support
   services.hardware.bolt.enable = true;
+
+  # ============================================================================
+  # 4. DRAWING TABLET (OpenTabletDriver for Huion Kamvas)
+  # ============================================================================
+  hardware.opentabletdriver = {
+    enable = true;
+    daemon.enable = true;
+  };
 
   # ============================================================================
   # 3. BTRFS MAINTENANCE
