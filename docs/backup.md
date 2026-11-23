@@ -1,14 +1,20 @@
 # Respaldo del home (restic)
 
-Snapshot cifrado diario de `/home/shwki` con [restic](https://restic.net), a
-`/mnt/data/home-backup`, más una copia al USB cuando está montado.
+Snapshot cifrado diario con [restic](https://restic.net), en dos niveles:
+
+| Nivel | Dónde | Qué cubre | Qué resiste |
+| --- | --- | --- | --- |
+| `main` | `/mnt/data/home-backup` (30 G) | todo `/home/shwki` menos cachés | un reinstall, **no** robo o pérdida del equipo |
+| `critical` | USB `NIX_BACKUPS/restic-critical` (< 1 G) | lo que no se puede recrear | robo o pérdida del equipo |
+
+Los dos repos son independientes (cada uno su `restic init`), no copias de packs.
 
 ## Piezas
 
 | Pieza | Ruta |
 | --- | --- |
 | Repo principal | `/mnt/data/home-backup` |
-| Copia secundaria | `/run/media/shwki/NIX_BACKUPS/restic-home` (solo si está montado) |
+| Repo crítico | `/run/media/shwki/NIX_BACKUPS/restic-critical` (solo si el USB está montado) |
 | Script | `~/.local/bin/restic-home-backup.sh` (`backup` / `stale`) |
 | Aviso de fallo | `~/.local/bin/restic-home-notify.sh` |
 | Clave (0600) | `~/.config/restic/home-password` |
@@ -20,7 +26,8 @@ sin sesión gráfica y sobreviven reinicios.
 
 - **Backup:** todos los días a las 03:00 + hasta 10 min de jitter, `Persistent=true`.
 - **Antigüedad:** todos los días a las 09:00; falla si el último snapshot tiene más de 48 h.
-- **Retención:** 7 diarios, 4 semanales, 6 mensuales. `prune` solo los domingos.
+- **Retención:** `main` 7 diarios, 4 semanales, 6 mensuales; `critical` 30 diarios y 12 mensuales.
+  `prune` solo los domingos.
 - **Integridad:** `restic check` a diario; los domingos `--read-data-subset=5%`.
 - **Aviso:** los `OnFailure=` de ambos servicios lanzan una notificación crítica de escritorio,
   escriben en `~/.local/state/restic-home/failures.log` y dejan el flag `attention`.
@@ -43,12 +50,27 @@ y un archivo de configuración (`~/.config/restic/home-password`):
 - `sha256` idéntico al original en `README.md`, `docs/backup.md` y `modules/boot.nix`.
 - El archivo de configuración se restauró con `-rw-------` (0600) y contenido idéntico (`cmp`).
 
-La copia al USB se probó apuntando `RESTIC_HOME_USB_ROOT` a un directorio local: el repo
-secundario se inicializa solo, hace su propio snapshot de `$HOME` y aplica la misma retención
-(es un repo independiente, no una copia de packs). Ese override también existe para el repo
-principal (`RESTIC_HOME_REPO`), solo para pruebas.
+### El nivel `critical`
 
-Ciclo incremental sin cambios: 15 s en `/mnt/data` + 15 s en el USB, 33 s el ciclo completo.
+El USB que había (14,6 G) no puede llevar el repo completo: son 30 G y crece. En vez de
+una copia completa imposible, lleva los datos irremplazables, que suman menos de 1 G:
+
+| Ruta | Tamaño |
+| --- | --- |
+| `~/Documents` | 713 M |
+| `~/Projects` | 142 M |
+| `~/nixos-config` | 33 M |
+| `~/.local/bin` (incluye el propio script) | 1,0 M |
+| `~/.dsh/tools` | 992 K |
+| `~/.agents` (skills) | 956 K |
+| `~/.dsh/skills` | 160 K |
+| `~/.gnupg` (solo llaves públicas: no hay privadas en el equipo) | 72 K |
+| `~/.config/restic` (la clave, dentro de un repo cifrado) | 4 K |
+
+Los dos repos se prueban con overrides (`RESTIC_HOME_REPO`, `RESTIC_HOME_USB_ROOT`) sin
+tocar los reales; esa fue la vía para verificar la rama `critical` antes de tener un USB
+formateado. El script construye la lista solo con las rutas que existen, así que se adapta
+si alguna desaparece.
 
 ## Exclusiones
 
@@ -62,7 +84,8 @@ Ciclo incremental sin cambios: 15 s en `/mnt/data` + 15 s en el USB, 33 s el cic
 | `~/.cargo/registry` | — | caché de crates |
 | `**/target` | — | artefactos de compilación |
 
-Entran configuraciones, repos, proyectos, `~/.ssh` y `~/.gnupg`.
+Entran configuraciones, repos, proyectos y `~/.gnupg` (que en este equipo solo tiene
+llaves públicas: no hay llave privada ni `~/.ssh`, se comprobó el 2026-11-23).
 
 Los 33 GB de modelos y scripts de llama.cpp viven desde el 2026-11-23 en `/mnt/data/models`
 (mismo sitio que el repo), con `/home/shwki/models` como enlace simbólico para que
@@ -98,7 +121,14 @@ el backup es irrecuperable. Huella para verificar la copia: `sha256` empieza por
 
 ## Límites conocidos
 
-- No hay copia off-site: `/mnt/data` y el USB están en la misma casa. Si eso importa,
-  un destino remoto (B2/S3/rest-server) es trabajo aparte.
+- No hay copia off-site: `/mnt/data` y el USB están en la misma casa. El nivel `critical`
+  protege del robo del portátil, no de un incendio. Si eso importa, un destino remoto
+  (B2/S3/rest-server) es trabajo aparte.
+- La copia completa fuera del equipo no cabe en ningún medio que haya hoy: hace falta un
+  disco de 64 G o más (el repo `main` son 30 G y crece). Mientras tanto, `critical` es la
+  copia que viaja.
+- El repo `critical` solo se actualiza con el USB puesto; cuando no está, el log lo dice y
+  el aviso de antigüedad sigue mirando el repo `main`.
 - El script y las unidades viven en `~/.local/bin` y `~/.config/systemd/user`, no en
-  este repo; moverlos a `home-manager` es un ticket de limpieza posterior.
+  este repo; moverlos a `home-manager` es un ticket de limpieza posterior (el script sí
+  entra en el nivel `critical`, así que se recupera con una restauración).
