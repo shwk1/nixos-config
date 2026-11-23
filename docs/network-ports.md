@@ -47,6 +47,11 @@ Decisiones:
   puestos en `modules/games.nix` (defaults de nixpkgs); son agujeros con dueño y sin auth
   fuerte. Si no usas Remote Play ni servidores dedicados, apágalos ahí y el firewall
   cierra 27015/27036/27037 solo.
+- **Quién corta de verdad en el tailnet es Tailscale, no esta regla.** `ts-input` acepta todo lo
+  que entra por `tailscale0` antes de que nixos-fw lo mire (contador de la regla en 0 con el
+  teléfono respondiendo 200; 187 paquetes en la cadena de Tailscale). La regla de 3081/8787
+  documenta la intención y sirve el día que se cambie el modelo de confianza; lo que cierra la
+  LAN es la ausencia de regla para `wlan0` y la política por defecto en `drop`.
 - **KDE Connect no funciona por LAN hoy**: el módulo abre UDP 1714-1764, pero la lista
   efectiva de `allowedUDPPorts` no lo incluye, así que el descubrimiento se pierde. Queda
   fuera de este ticket; si lo quieres, es una línea en el host.

@@ -20,6 +20,7 @@
     github-cli
     fastfetch
     lm_sensors
+    nftables
     pciutils
     usbutils
     iotop
