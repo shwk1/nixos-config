@@ -94,7 +94,12 @@
   # not have, so a panic shows nothing at all. 512M was also smaller than the
   # real initrd (113M compressed), so the crash kernel never reached userspace;
   # 2G is the usual reservation for a 38G machine.
-  boot.crashDump.enable = true;
+  # 2026-11-23: off. The crash kernel hangs mounting the root btrfs (journal of
+  # boot -2: "first mount of filesystem" and nothing more), so it never writes a
+  # dump and the machine stays in rescue instead of rebooting on panic. The
+  # improved chain below is kept, inert, to re-enable it if the hang cause is
+  # ever found.
+  boot.crashDump.enable = false;
   boot.crashDump.reservedMemory = "2G";
   # The crash kernel gets only these params, not the normal boot line. The root
   # spec stays: on 28-10 stage-1 found the root without it, but nothing guarantees
