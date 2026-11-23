@@ -64,15 +64,17 @@
       aplica asusctl fan-curve --mod-profile quiet --enable-fan-curves true
 
       # -------------------------------------------------------------------------
-      # Balanced (aggressive on MID to protect VRMs and GDDR7)
+      # Balanced (Equilibrado: silencioso en reposo, firme bajo carga real)
       # -------------------------------------------------------------------------
       asusctl profile set balanced
-      # CPU: progressive; firm response from 65C.
-      aplica asusctl fan-curve --mod-profile balanced --fan cpu --data "30c:0%,45c:10%,55c:20%,65c:35%,75c:60%,82c:80%,88c:92%,93c:100%" --enable-fan-curve true
-      # GPU: protects the RTX 5070 Ti hotspot and GDDR7.
-      aplica asusctl fan-curve --mod-profile balanced --fan gpu --data "30c:0%,45c:10%,55c:20%,65c:40%,75c:65%,80c:85%,85c:95%,87c:100%" --enable-fan-curve true
-      # MID (VRMs, inductors, GDDR7): active from 40C to avoid heat soak and EC shutdown.
-      aplica asusctl fan-curve --mod-profile balanced --fan mid --data "30c:0%,40c:15%,50c:25%,60c:40%,70c:60%,78c:75%,85c:85%,90c:95%" --enable-fan-curve true
+      # CPU: Permite silencio total o RPM bajas hasta los 60°C.
+      aplica asusctl fan-curve --mod-profile balanced --fan cpu --data "30c:0%,45c:0%,55c:10%,65c:25%,75c:45%,82c:65%,88c:85%,93c:100%" --enable-fan-curve true
+
+      # GPU: Menos histéresis agresiva en temperaturas medias.
+      aplica asusctl fan-curve --mod-profile balanced --fan gpu --data "30c:0%,45c:0%,55c:0%,65c:25%,75c:50%,80c:70%,85c:85%,87c:100%" --enable-fan-curve true
+
+      # MID: Evita que entre a 5500 RPM si no hay carga real.
+      aplica asusctl fan-curve --mod-profile balanced --fan mid --data "30c:0%,45c:0%,55c:15%,65c:25%,72c:45%,80c:65%,85c:80%,90c:95%" --enable-fan-curve true
       aplica asusctl fan-curve --mod-profile balanced --enable-fan-curves true
 
       # -------------------------------------------------------------------------

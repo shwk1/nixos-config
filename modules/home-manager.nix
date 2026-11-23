@@ -20,7 +20,6 @@
     imports = [
       ./plasma.nix
       ./zen.nix
-      inputs.hermes-agent.homeManagerModules.default
     ];
     home.stateVersion = "25.11";
     home.packages = with pkgs;
@@ -44,17 +43,10 @@
     };
 
 
-    # --- Hermes Agent ---
-    programs.hermes-agent = {
-      enable = true;
-      desktop.enable = true;
-    };
-
-    # --- Terminal (monochrome, My Rice) ---
+    # --- Terminal (smoked glass, My Rice) ---
     programs.kitty = {
       enable = true;
       settings = {
-        background = "#000000";
         foreground = "#ffffff";
         background_blur = 20;
         dynamic_background_opacity = "yes";
@@ -63,8 +55,16 @@
         cursor_shape = "beam";
         cursor_blink_interval = "0.5";
         window_padding_width = 10;
-        hide_window_decorations = "yes";
+        # hide_window_decorations stays unset (default `no`): with `yes` kitty
+        # forces client-side decoration mode and the window ends up frameless,
+        # so it can only be closed with `exit`.
       };
+      # stylix appends its base16 include after `settings`, so the Nord
+      # #2e3440 background wins there; re-assert a darker base after the
+      # include so the glass reads as smoked instead of solid grey.
+      extraConfig = lib.mkAfter ''
+        background #0b0e14
+      '';
     };
 
     xdg.mimeApps = {
@@ -250,5 +250,10 @@
 
     # --- Config fixes ---
     xdg.configFile."mimeapps.list".force = true;
+
+    # Stylix targets GNOME Shell with an autostart entry that runs on every KDE
+    # login and makes xdg-desktop-portal-kde log an unsupported
+    # "org.gnome.desktop.interface" namespace. The KDE activation stays.
+    stylix.targets.gnome.enable = false;
   };
 }

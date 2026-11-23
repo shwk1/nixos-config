@@ -169,15 +169,11 @@
       "kwinrc"."Compositing"."LatencyPolicy" = "Low";
 
       # Monochrome frosted blur (My Rice style).
+      # Force Blur (forceblurEnabled + Effect-forceblur.*) was removed on
+      # 2026-11-05: the third-party effect is not installed, so those keys were
+      # inert and only added compositor work to a display stack that already
+      # fails atomic commits.
       "kwinrc"."Plugins"."blurEnabled" = true;
-      "kwinrc"."Plugins"."forceblurEnabled" = true;
-      "kwinrc"."Effect-forceblur"."blurMatching" = true;
-      "kwinrc"."Effect-forceblur"."blurStrength" = 4;
-      "kwinrc"."Effect-forceblur"."noiseStrength" = 5;
-      "kwinrc"."Effect-forceblur"."brightness" = 25;
-      "kwinrc"."Effect-forceblur"."saturation" = 0;
-      "kwinrc"."Effect-forceblur"."contrast" = 105;
-      "kwinrc"."Effect-forceblur"."classes" = "zen-beta,zen,kitty,konsole";
     };
   };
 }
