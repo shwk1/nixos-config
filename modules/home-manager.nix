@@ -285,5 +285,11 @@
     # login and makes xdg-desktop-portal-kde log an unsupported
     # "org.gnome.desktop.interface" namespace. The KDE activation stays.
     stylix.targets.gnome.enable = false;
+
+    # 2026-11-23: home-manager removed its wayprompt module (nixpkgs dropped the
+    # package, unmaintained upstream) and stylix keeps a target that writes
+    # programs.wayprompt.*, so the build asserts on a dead option. Stylix has no
+    # way to know; the target is off until either comes back.
+    stylix.targets.wayprompt.enable = false;
   };
 }

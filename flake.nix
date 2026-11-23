@@ -4,8 +4,11 @@
   inputs = {
     # --- Core ---
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
+    # Pinned, not master: a hardware quirk landing upstream should not arrive
+    # silently on the machine that is being debugged for hard hangs. Bump is a
+    # deliberate edit of the rev (2026-11-23).
     nixos-hardware = {
-      url = "github:NixOS/nixos-hardware/master";
+      url = "github:NixOS/nixos-hardware/eb3c90bd715f7a9a28719bb014f53d309ccb2fc8";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     rust-overlay = {
@@ -40,14 +43,18 @@
     };
 
     # --- Tools ---
-    # Kenku FM package source.
+    # Kenku FM package source. Pinned: it is a third-party repo with a
+    # proprietary download, so bumping it is a reviewed change, not a side
+    # effect of `nix flake update` (2026-11-23).
     kenku-pkgs = {
-      url = "github:DanielTallon/nix-packages";
+      url = "github:DanielTallon/nix-packages/974677ec4819a18056d2e74c34d759f94a1d9294";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Pinned for the same reason, and this one ships a proprietary binary
+    # (2026-11-23).
     antigravity = {
-      url = "github:jacopone/antigravity-nix";
+      url = "github:jacopone/antigravity-nix/6d55867d1411beb4dcfb74b5e15bad3a5843ac8d";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
