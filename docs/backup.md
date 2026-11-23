@@ -165,7 +165,14 @@ el backup es irrecuperable. Huella para verificar la copia: `sha256` empieza por
   disco de 64 G o más (el repo `main` son 30 G y crece). Mientras tanto, `critical` es la
   copia que viaja.
 - El repo `critical` solo se actualiza con el USB puesto; cuando no está, el log lo dice y
-  el aviso de antigüedad sigue mirando el repo `main`.
+  el aviso de antigüedad sigue mirando el repo `main` (un nivel sin medio no alerta: su
+  ausencia se ve en `last-success.json`, no en el timer).
+- **Medio descartado (2026-11-23)**: el stick USB de 29,3 GB (label `BF8A-1848`) no sirve.
+  Antes de formatearlo tiró `FAT-fs (sda): Directory bread failed` y el flag sucio; después
+  de formatearlo ext4, dos hilos de restic quedaron en `jbd2_log_wait_commit` y un `dd` de
+  64 MiB no terminó en 60 s (< 1 MiB/s), así que el nivel `critical` falló por el medio, no
+  por el script. Para reintentar hace falta otro stick o disco: el repo `critical` es < 1 G,
+  cualquier medio USB 3 de marca sobra.
 - El script y las unidades viven en `~/.local/bin` y `~/.config/systemd/user`, no en
   este repo; moverlos a `home-manager` es un ticket de limpieza posterior (el script sí
   entra en el nivel `critical`, así que se recupera con una restauración).
