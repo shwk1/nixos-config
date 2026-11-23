@@ -83,7 +83,9 @@
   # ============================================================================
   hardware.bluetooth = {
     enable = true;
-    powerOnBoot = true;
+    # Not powered at boot: it measured "Powered: no" in the daily session and
+    # the controller is only used on demand. Flip to true to get it back.
+    powerOnBoot = false;
   };
 
 
