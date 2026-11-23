@@ -55,5 +55,6 @@ sudo nixos-rebuild switch --flake .#nixos
 
 - [Runbook](docs/runbook.md) — rebuild, rollback, recuperación y workarounds activos.
 - [Issue tracker](docs/agents/issue-tracker.md) — dónde publican los tickets las skills.
+- [Respaldo del home](docs/backup.md) — restic, retención, restauración y alertas.
  
  
