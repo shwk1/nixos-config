@@ -60,5 +60,6 @@ sudo nixos-rebuild switch --flake .#nixos
 - [Kernel y cuelgues](docs/kernel-policy.md) — rollback y captura de vmcore con kdump.
 - [Endurecimiento](docs/hardening.md) — sandbox del llm-server, rp_filter y decisiones negativas.
 - [Actualizaciones](docs/updates.md) — cadencia, inputs pinneados y firmware/BIOS.
+- [Cifrado del disco](docs/luks.md) — LUKS2 por reinstalación, qué se cifra y qué no.
  
  
