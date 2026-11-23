@@ -45,8 +45,8 @@ let
   };
 in
 {
-  # Port 3080 for the DSH web UI.
-  networking.firewall.allowedTCPPorts = [ 3080 ];
+  # DSH web binds 127.0.0.1:3080, so it needs no firewall hole; remote access
+  # goes through dsh-pocket on the tailnet (see docs/network-ports.md).
 
   # Unpatched dynamic binaries and carriers.
   programs.nix-ld.enable = true;

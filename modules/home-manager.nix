@@ -42,6 +42,36 @@
       TERMINAL = "kitty";
     };
 
+    # --- Aviso de vmcore ---
+    # modules/boot.nix deja /var/crash/ATTENTION cuando un cuelgue produjo un
+    # dump; esto lo convierte en una notificación de escritorio al entrar, sin
+    # que haya que revisar el directorio a mano. El sello por mtime evita
+    # repetir el aviso en cada login (el usuario no puede borrar el archivo,
+    # /var/crash es de root).
+    systemd.user.services.vmcore-notify = {
+      Unit = {
+        Description = "Avisa si hay un vmcore nuevo sin revisar";
+        After = [ "graphical-session.target" ];
+      };
+      Service = {
+        Type = "oneshot";
+        ExecStart = "${pkgs.writeShellScript "vmcore-notify" ''
+          stamp="$HOME/.local/state/vmcore-notified"
+          [ -f /var/crash/ATTENTION ] || exit 0
+          mtime=$(stat -c %Y /var/crash/ATTENTION 2>/dev/null || echo 0)
+          [ "$mtime" = 0 ] && exit 0
+          if [ -f "$stamp" ] && [ "$(cat "$stamp")" = "$mtime" ]; then
+            exit 0
+          fi
+          mkdir -p "$(dirname "$stamp")"
+          msg=$(tr '\n' ' ' < /var/crash/ATTENTION)
+          notify-send -u critical -a "vmcore" "Cuelgue capturado" "$msg" || true
+          printf '%s' "$mtime" > "$stamp"
+        ''}";
+      };
+      Install.WantedBy = [ "default.target" ];
+    };
+
 
     # --- Terminal (smoked glass, My Rice) ---
     programs.kitty = {

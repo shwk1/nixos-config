@@ -109,11 +109,19 @@
     "systemd.mask=mnt-data.mount"
   ];
 
-  # Only runs in the crash kernel. It cannot wait for local-fs.target: on 28-10
-  # the crash kernel reached Rescue Mode and then stopped with no /var/crash, so
-  # this runs as soon as systemd has the root read-write and before any other
-  # filesystem is mounted. nixpkgs here has no makedumpfile, so the dump is the
-  # full sparse copy: holes keep it down to a few GB instead of all 38.
+  # /var/crash must exist before the crash kernel tries to write into it.
+  # 2026-11-23: the 28-10 attempt died before creating the directory, so the
+  # dump had nowhere to land even though the kexec itself worked.
+  systemd.tmpfiles.rules = [ "d /var/crash 0755 root root -" ];
+
+  # Only runs in the crash kernel. It cannot wait for local-fs.target: it runs as
+  # soon as systemd has the root read-write and before any other filesystem is
+  # mounted, because /nix is a separate subvolume that is not there yet (so this
+  # unit may only use tools the initrd already carries). nixpkgs has no
+  # makedumpfile, so the dump is the full sparse copy: holes keep it down to a
+  # few GB instead of all 38. It writes to a .part file first so a failed copy
+  # never looks like a complete dump, and leaves a marker the normal boot can
+  # turn into an alert.
   systemd.services.save-vmcore = {
     description = "Save /proc/vmcore from the crash kernel";
     wantedBy = [ "sysinit.target" ];
@@ -126,12 +134,67 @@
     path = [ pkgs.coreutils ];
     script = ''
       mkdir -p /var/crash
-      cp --sparse=always /proc/vmcore /var/crash/vmcore
+      rm -f /var/crash/vmcore.part
+      echo "save-vmcore: dump iniciado; espacio en /var/crash: $(df -h /var/crash | tail -n 1)"
+      if cp --sparse=always /proc/vmcore /var/crash/vmcore.part; then
+        mv -f /var/crash/vmcore.part /var/crash/vmcore
+        echo "save-vmcore: guardado $(du -h /var/crash/vmcore | cut -f1) en /var/crash/vmcore"
+        printf '%s\n' "vmcore sin comprimir desde el crash kernel ($(date -Is))" > /var/crash/RAW
+      else
+        echo "save-vmcore: la copia falló" >&2
+        printf '%s\n' "falló la copia de /proc/vmcore el $(date -Is)" > /var/crash/FAILED.txt
+      fi
       sync
     '';
     serviceConfig = {
       Type = "oneshot";
+      StandardOutput = "journal+console";
+      StandardError = "journal+console";
       ExecStopPost = "${config.systemd.package}/bin/systemctl reboot";
+    };
+  };
+
+  # Runs in the normal boot after a crash left a raw dump: compresses it (zstd
+  # lives in /nix/store, which is mounted by then), keeps the two newest dumps
+  # as the size cap, and writes /var/crash/ATTENTION so the desktop notifier can
+  # tell the user instead of waiting for them to look.
+  systemd.services.vmcore-postprocess = {
+    description = "Compress and rotate captured vmcores";
+    wantedBy = [ "multi-user.target" ];
+    after = [ "local-fs.target" ];
+    path = [ pkgs.coreutils pkgs.zstd pkgs.findutils ];
+    script = ''
+      set -u
+      new=0
+      for raw in /var/crash/vmcore /var/crash/vmcore.[0-9]*; do
+        [ -f "$raw" ] || continue
+        case "$raw" in *.zst) continue ;; esac
+        echo "comprimiendo $raw ($(du -h "$raw" | cut -f1))"
+        if zstd -T0 -q --rm "$raw" -o "$raw.zst"; then
+          new=1
+        else
+          echo "zstd falló sobre $raw" >&2
+        fi
+      done
+      # Size cap: only the two newest dumps survive.
+      ls -1t /var/crash/vmcore*.zst 2>/dev/null | tail -n +3 | while read -r old; do
+        echo "rotando: $old"
+        rm -f "$old"
+      done
+      count=$(ls -1 /var/crash/vmcore*.zst 2>/dev/null | wc -l)
+      total=$(du -sh /var/crash 2>/dev/null | cut -f1)
+      if [ "$new" = 1 ] || [ -f /var/crash/FAILED.txt ]; then
+        {
+          [ "$new" = 1 ] && echo "vmcore nuevo: $(ls -1t /var/crash/vmcore*.zst | head -n 1)"
+          [ -f /var/crash/FAILED.txt ] && cat /var/crash/FAILED.txt
+        } > /var/crash/ATTENTION
+      fi
+      echo "vmcores guardados: $count (/var/crash: $total)"
+    '';
+    serviceConfig = {
+      Type = "oneshot";
+      Nice = 15;
+      IOSchedulingClass = "idle";
     };
   };
 
