@@ -53,6 +53,13 @@
   boot.kernel.sysctl."kernel.softlockup_panic" = 1;
   boot.kernel.sysctl."kernel.hung_task_panic" = 1;
 
+  # `all` was 0 while the per-interface default was already 2, which made the
+  # effective policy depend on which interface a packet came in on. Loose (2)
+  # instead of strict (1): with tailscale0 plus wlan0 there is asymmetric
+  # routing, and strict would drop the tailnet path we do use.
+  boot.kernel.sysctl."net.ipv4.conf.all.rp_filter" = 2;
+  boot.kernel.sysctl."net.ipv4.conf.default.rp_filter" = 2;
+
   # The kernel won the _OSC negotiation but doesn't get ASPM in its control set,
   # so pcie_aspm.policy=performance is the one doing the work today (2026-11-20:
   # every link reads L0-only after a reboot). This unit is the backstop for the

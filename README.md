@@ -58,5 +58,6 @@ sudo nixos-rebuild switch --flake .#nixos
 - [Respaldo del home](docs/backup.md) — restic, retención, restauración y alertas.
 - [Puertos y firewall](docs/network-ports.md) — quién escucha dónde y qué abre el firewall.
 - [Kernel y cuelgues](docs/kernel-policy.md) — rollback y captura de vmcore con kdump.
+- [Endurecimiento](docs/hardening.md) — sandbox del llm-server, rp_filter y decisiones negativas.
  
  

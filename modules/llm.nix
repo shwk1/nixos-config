@@ -1017,7 +1017,20 @@ in
         TimeoutStartSec = "300s";
         KillSignal = "SIGTERM";
         TimeoutStopSec = "30s";
+
+        # Sandbox (ticket 09). The server only reads the weights under
+        # /var/lib/llm and listens on loopback; it writes nothing and needs no
+        # capability. ProtectHome keeps the user's home out of reach and the
+        # rest is the minimum that the HTTP + CUDA path needs.
         ProtectHome = true;
+        ProtectSystem = "strict";
+        PrivateTmp = true;
+        NoNewPrivileges = true;
+        RestrictAddressFamilies = [ "AF_INET" "AF_INET6" "AF_UNIX" ];
+        ProtectKernelTunables = true;
+        ProtectKernelModules = true;
+        ProtectControlGroups = true;
+        CapabilityBoundingSet = "";
       };
     };
 
