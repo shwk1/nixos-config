@@ -21,6 +21,8 @@
     fastfetch
     lm_sensors
     nftables
+    efibootmgr
+    smartmontools
     pciutils
     usbutils
     iotop
