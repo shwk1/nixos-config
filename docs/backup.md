@@ -54,7 +54,7 @@ Ciclo incremental sin cambios: 15 s en `/mnt/data` + 15 s en el USB, 33 s el cic
 
 | Excluido | Tamaño | Motivo |
 | --- | --- | --- |
-| `~/models` | 31 G | GGUF re-descargables |
+| `~/models` | — | desde el 2026-11-23 es un enlace a `/mnt/data/models` (fuera de `/home`); la exclusión queda como red por si vuelve a ser un directorio real |
 | `~/.cache` | 3 G | caché |
 | `~/Downloads` | 1,6 G | descargas |
 | `~/.local/share/Trash` | — | papelera |
@@ -63,6 +63,11 @@ Ciclo incremental sin cambios: 15 s en `/mnt/data` + 15 s en el USB, 33 s el cic
 | `**/target` | — | artefactos de compilación |
 
 Entran configuraciones, repos, proyectos, `~/.ssh` y `~/.gnupg`.
+
+Los 33 GB de modelos y scripts de llama.cpp viven desde el 2026-11-23 en `/mnt/data/models`
+(mismo sitio que el repo), con `/home/shwki/models` como enlace simbólico para que
+`server.sh`, `server_gemma.sh` y las unidades `qwen.service` y `gemma.service` sigan
+funcionando sin tocar una línea. No entran al backup: se re-descargan.
 
 ## Comandos
 
