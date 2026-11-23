@@ -167,12 +167,15 @@ el backup es irrecuperable. Huella para verificar la copia: `sha256` empieza por
 - El repo `critical` solo se actualiza con el USB puesto; cuando no está, el log lo dice y
   el aviso de antigüedad sigue mirando el repo `main` (un nivel sin medio no alerta: su
   ausencia se ve en `last-success.json`, no en el timer).
-- **Medio descartado (2026-11-23)**: el stick USB de 29,3 GB (label `BF8A-1848`) no sirve.
-  Antes de formatearlo tiró `FAT-fs (sda): Directory bread failed` y el flag sucio; después
-  de formatearlo ext4, dos hilos de restic quedaron en `jbd2_log_wait_commit` y un `dd` de
-  64 MiB no terminó en 60 s (< 1 MiB/s), así que el nivel `critical` falló por el medio, no
-  por el script. Para reintentar hace falta otro stick o disco: el repo `critical` es < 1 G,
-  cualquier medio USB 3 de marca sobra.
+- **El stick de 29,3 GB (label `NIX_BACKUPS`) sirve, pero solo en un puerto**: en el primer
+  puerto (hub USB 2) las escrituras se quedaron bloqueadas en `jbd2_log_wait_commit` y el
+  backup falló con el repo a 102 MB; cambiado de puerto, el mismo stick escribe a 6,1 MB/s
+  en ráfaga y 4,7 MB/s sostenidos. Es lento (clase USB 2), no está roto. Si vuelve a
+  bloquearse, sospechar del puerto antes que del stick.
+- Primera copia del nivel `critical` (2026-11-23, stick ext4): snapshot `02c56ef4`, 17 G
+  procesados (casi todo el `.gguf` disperso de `~/Documents`), 2.573 archivos, 174 s, repo
+  **835 M**, `restic check` → `no errors were found`; restauración del propio script
+  `restic-home-backup.sh` idéntica y con modo 700. Las nueve rutas del nivel están dentro.
 - El script y las unidades viven en `~/.local/bin` y `~/.config/systemd/user`, no en
   este repo; moverlos a `home-manager` es un ticket de limpieza posterior (el script sí
   entra en el nivel `critical`, así que se recupera con una restauración).
