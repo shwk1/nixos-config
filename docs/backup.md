@@ -93,6 +93,22 @@ touch /run/media/shwki/ETIQUETA/nixos-backup/.restic-home-full
 Con el disco montado, el backup diario escribe `main`, `critical` y `full`, y omite
 los que no estén conectados dejando `null` en `last-success.json` para ese nivel.
 
+Primera copia completa (2026-11-23, disco `LENOVO_USB_HDD`, NTFS via ntfs3):
+
+| Dato | Valor |
+| --- | --- |
+| Snapshot | `700ff3d2` (tag `home`, host `nixos`) |
+| Procesado | 78,773 GiB en 749.545 archivos |
+| Duración | 411 s (6 min 51 s) por USB 3 |
+| Ocupado | 29 G |
+| Integridad | `restic check` → `no errors were found` |
+| Ensayo | `~/Documents` restaurado completo: 1.503 archivos, `diff -r` sin diferencias; un `README.md` de `~/Projects` idéntico y con permisos 600 preservados pese a que el repo vive en NTFS |
+
+Ojo con los archivos dispersos: `~/Documents/Proyecto/Local_LLM/.scratch/.../` tiene un
+`.gguf` de 15,8 GiB aparentes que ocupa 0 bloques. No infla el repo (los ceros deduplican),
+pero restaura como 15,8 GiB reales; para eso `restore --sparse`, o borrar el marcador si
+solo es un resto de descarga.
+
 ## Exclusiones
 
 | Excluido | Tamaño | Motivo |
@@ -126,8 +142,8 @@ restic -r /mnt/data/home-backup snapshots
 ~/.local/bin/restic-home-backup.sh stale
 restic -r /mnt/data/home-backup check
 
-# restaurar un proyecto a un directorio temporal
-restic -r /mnt/data/home-backup restore latest --target /tmp/restore \
+# restaurar un proyecto a un directorio temporal (--sparse recrea los huecos)
+restic -r /mnt/data/home-backup restore latest --target /tmp/restore --sparse \
   --include /home/shwki/Projects/Nix
 
 # restaurar un archivo de configuración respetando permisos
