@@ -39,46 +39,39 @@ sudo nixos-rebuild switch          # volver al árbol actual
 Riesgo del ensayo: ninguno más allá de un minuto con la generación anterior; los datos no
 se tocan y `--rollback` no borra nada.
 
-## Captura de un cuelgue (kdump)
+## Captura de un cuelgue (kdump) — apagado el 2026-11-23
 
-Cadena completa, ya configurada:
+`boot.crashDump.enable = false`. El motivo está medido, no supuesto: el 2026-11-23 se provocó un
+panic real (`echo c > /proc/sysrq-trigger`) y el kernel de crash arrancó pero se quedó colgado
+montando el btrfs de la raíz. Su journal (`journalctl -b -2`) termina así:
 
-1. `boot.kernelParams` reserva `crashkernel=2G`; `boot.crashDump.enable` arma el kernel de
-   crash (comprobado: `kexec_crash_loaded = 1`).
-2. Un panic o un hardlockup (los dos armados: `nmi_watchdog=panic`, `hardlockup_panic=1`)
-   salta al kernel de crash.
-3. `save-vmcore.service` copia `/proc/vmcore` en sparse a `/var/crash/vmcore.part`, lo
-   renombra a `vmcore`, deja la marca `RAW` y reinicia (`ExecStopPost`).
-4. En el arranque normal, `vmcore-postprocess.service` comprime con `zstd` (queda
-   `vmcore.zst`), rota dejando **los dos dumps más nuevos** y escribe `/var/crash/ATTENTION`
-   si hubo dump nuevo o si la copia falló (`FAILED.txt`).
-5. `vmcore-notify` (servicio de usuario) muestra una notificación crítica al entrar, una vez
-   por dump nuevo. El aviso no se repite en cada login.
-
-Límite honesto: el journal del kernel de crash es volátil (vive en `/run`), así que su log
-se pierde al reiniciar; la verdad persistente son los archivos de `/var/crash`. Y si el
-firmware reinicia sin pasar por el kernel (lo que sospechamos en los 9 cuelgues), no hay
-panic, no hay dump: eso es justo lo que el ticket 05 intenta alcanzar por otro lado.
-
-### Prueba de humo (la corres tú)
-
-Provoca un panic real. Es un reinicio duro provocado: **se pierde todo lo que no esté
-guardado** (unos 2-4 minutos en total).
-
-```bash
-sudo sh -c 'echo c > /proc/sysrq-trigger'
+```text
+Mounting /sysroot...
+BTRFS: device label root devid 1 transid 85450 /dev/nvme0n1p2 scanned by mount (136)
+BTRFS info (device nvme0n1p2): first mount of filesystem b94ae375-...
 ```
 
-Qué debe pasar: la pantalla se congela 1-3 s, el kernel de crash copia el dump (hasta ~2
-minutos), la máquina reinicia sola y al entrar aparece el aviso. Después:
+Nunca se llegó a `save-vmcore`, `/var/crash` quedó vacío y la máquina **no volvió sola**: hubo que
+rescatarla con un live CD. Un mecanismo que no captura y además se come el reinicio de `panic=10`
+es peor que no tenerlo, así que queda apagado hasta que la causa de los cuelgues esté resuelta.
 
-```bash
-ls -lh /var/crash/                       # vmcore.zst + ATTENTION
-zstd -l /var/crash/vmcore*.zst           # tamaño y ratio
-journalctl -b -u vmcore-postprocess -o cat
-```
+Lo que sigue armado: `panic=10` (un panic reinicia solo), `nmi_watchdog=panic` y
+`hardlockup_panic=1` (para que un hardlockup se convierta en panic y al menos reinicie), y el
+journal con `SyncIntervalSec=10s`, que es lo que sobrevive a un corte.
 
-Si aparece `vmcore.zst`, el camino de captura quedó probado y a partir de ahí cada cuelgue
-real deja evidencia. Si el sistema no reinicia (panic=10) o `/var/crash` queda vacío, el
-siguiente paso es `crashkernel=2G` → subir a 512M/1G si la reserva molesta y revisar
-`journalctl -b -1 -k | grep -i crash`.
+La cadena mejorada del ticket 04 se queda escrita en `modules/boot.nix`, inerte: `save-vmcore`
+(comprime a `vmcore.zst`, rotación a dos dumps, marca `ATTENTION`), `vmcore-postprocess.service` y
+`vmcore-notify` de usuario. Sin `crashDump` no hay `/proc/vmcore`, así que `save-vmcore` no corre.
+
+### Cómo volver a activarla
+
+1. `boot.crashDump.enable = true` en `modules/boot.nix` (las opciones de reserva y de kernelParams
+   ya están puestas).
+2. Antes de confiar en ella, arreglar el cuelgue del kernel de crash: montar la raíz en `ro` y
+   elegir un destino escribible para el dump que no sea el btrfs de la raíz montado en caliente.
+3. Repetir la prueba de humo y comprobar que `/var/crash/vmcore.zst` existe y que la máquina
+   reinicia sola.
+
+Límite honesto que sigue en pie: si el firmware se lleva la CPU sin panic (lo que sospechamos en los
+cuelgues de noviembre), no hay panic, no hay dump, y ninguna versión de kdump lo captura. Ese caso
+se persigue en el ticket 05 por el lado de firmware y hardware.
