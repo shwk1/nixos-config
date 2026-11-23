@@ -37,6 +37,14 @@ O desde el menú de GRUB: elegir la generación anterior (misma cosa, sin depend
 2. Si GRUB no aparece o el disco no monta: USB live, montar los subvolúmenes btrfs (`/`, `/home`, `/nix`) y revisar `journalctl -D` o el journal del sistema.
 3. `/boot` es vfat de 1022M (hoy ~43 % usado) con 10 generaciones: si se llena, `nh clean` y bajar `configurationLimit`.
 
+## Cuelgues: qué deja el sistema
+    
+Un panic o hardlockup reinicia la máquina y deja el dump en `/var/crash` (comprimido,
+rotación de 2, aviso al entrar). Detalle y prueba de humo: [kernel-policy.md](kernel-policy.md).
+
+    ls -lh /var/crash/
+    journalctl -b -u vmcore-postprocess -o cat
+
 ## Workarounds activos y cuándo se revisan
 
 | Workaround | Dónde | Por qué | Condición de salida |

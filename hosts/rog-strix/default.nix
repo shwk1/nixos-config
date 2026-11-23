@@ -65,15 +65,21 @@
 
   # --- Network ---
   networking.nameservers = [ "1.1.1.1" "8.8.8.8" ];
+  # Ports are audited in docs/network-ports.md: every listener has an owner, a
+  # bind address and an auth story. The firewall only opens what a remote
+  # device genuinely needs, and only on the interface it needs:
+  #   3080  DSH web      -> 127.0.0.1, no firewall hole needed
+  #   8080  llm-server   -> 127.0.0.1, on demand, no firewall hole needed
+  #   3081  dsh-pocket   -> binds 0.0.0.0, allowed only on tailscale0 (phone over tailnet)
+  #   8787  peer-notify  -> binds 0.0.0.0, allowed only on tailscale0 (pairing over tailnet)
+  # 2026-11-23: 3080/8080/3081 came out of the global list; the two that must be
+  # reachable from another device are scoped to the tailnet instead.
   networking.firewall = {
     enable = true;
-    # 3080 (DSH web) and 8080 (LLM) bind to loopback, so this only matters if
-    # their bind address changes. 80/443/3000 had no listeners.
-    # 3081 is dsh-pocket's phone proxy: it binds 0.0.0.0 by design, so this one
-    # has to be really open for the phone to reach the DSH UI.
-    allowedTCPPorts = [ 3080 3081 8080 ];
+    allowedTCPPorts = [ ];
     allowedUDPPorts = [ 4950 4955 2302 2303 ];
     allowedUDPPortRanges = [ { from = 27000; to = 27050; } ];
+    interfaces."tailscale0".allowedTCPPorts = [ 3081 8787 ];
   };
 
   hardware.enableAllFirmware = true;
