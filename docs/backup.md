@@ -1,13 +1,16 @@
 # Respaldo del home (restic)
 
-Snapshot cifrado diario con [restic](https://restic.net), en dos niveles:
+Snapshot cifrado diario con [restic](https://restic.net), en tres niveles:
 
 | Nivel | Dónde | Qué cubre | Qué resiste |
 | --- | --- | --- | --- |
 | `main` | `/mnt/data/home-backup` (30 G) | todo `/home/shwki` menos cachés | un reinstall, **no** robo o pérdida del equipo |
 | `critical` | USB `NIX_BACKUPS/restic-critical` (< 1 G) | lo que no se puede recrear | robo o pérdida del equipo |
+| `full` | disco externo, en `nixos-backup/restic-home` | todo `/home/shwki` menos cachés | robo, pérdida y fallo de los dos discos internos |
 
-Los dos repos son independientes (cada uno su `restic init`), no copias de packs.
+Los tres repos son independientes (cada uno su `restic init`), no copias de packs. El nivel
+`full` se busca por un archivo marcador (`.restic-home-full`) para que la etiqueta o el
+punto de montaje del disco puedan cambiar sin tocar el script.
 
 ## Piezas
 
@@ -15,6 +18,7 @@ Los dos repos son independientes (cada uno su `restic init`), no copias de packs
 | --- | --- |
 | Repo principal | `/mnt/data/home-backup` |
 | Repo crítico | `/run/media/shwki/NIX_BACKUPS/restic-critical` (solo si el USB está montado) |
+| Repo completo externo | `<disco>/nixos-backup/restic-home` (solo si el disco del marcador está montado) |
 | Script | `~/.local/bin/restic-home-backup.sh` (`backup` / `stale`) |
 | Aviso de fallo | `~/.local/bin/restic-home-notify.sh` |
 | Clave (0600) | `~/.config/restic/home-password` |
@@ -67,10 +71,27 @@ una copia completa imposible, lleva los datos irremplazables, que suman menos de
 | `~/.gnupg` (solo llaves públicas: no hay privadas en el equipo) | 72 K |
 | `~/.config/restic` (la clave, dentro de un repo cifrado) | 4 K |
 
-Los dos repos se prueban con overrides (`RESTIC_HOME_REPO`, `RESTIC_HOME_USB_ROOT`) sin
-tocar los reales; esa fue la vía para verificar la rama `critical` antes de tener un USB
-formateado. El script construye la lista solo con las rutas que existen, así que se adapta
-si alguna desaparece.
+Los dos repos se prueban con overrides (`RESTIC_HOME_REPO`, `RESTIC_HOME_USB_ROOT`,
+`RESTIC_HOME_FULL_ROOT`) sin tocar los reales; esa fue la vía para verificar las ramas
+`critical` y `full` antes de tener sus medios. El script construye la lista crítica solo con
+las rutas que existen, así que se adapta si alguna desaparece.
+
+### El nivel `full` (disco externo)
+
+Un disco mecánico con más de 500 GB libres hace la copia completa, que es lo único que cubre
+el incendio o el robo de los dos discos internos. No se formatea: restic funciona igual sobre
+NTFS, exFAT o ext4 y guarda los permisos dentro del repo, así que el sistema de archivos del
+disco da igual. El repo vive en `nixos-backup/restic-home` y el marcador `.restic-home-full`
+dentro de `nixos-backup/`, que es lo que el script busca:
+
+```bash
+# en el disco externo, una sola vez
+mkdir -p /run/media/shwki/ETIQUETA/nixos-backup
+touch /run/media/shwki/ETIQUETA/nixos-backup/.restic-home-full
+```
+
+Con el disco montado, el backup diario escribe `main`, `critical` y `full`, y omite
+los que no estén conectados dejando `null` en `last-success.json` para ese nivel.
 
 ## Exclusiones
 
