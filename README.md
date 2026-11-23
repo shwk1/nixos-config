@@ -50,5 +50,10 @@ git clone https://github.com/shwk1/dotfiles.git /etc/nixos
 # 2. Switch to the new configuration
 sudo nixos-rebuild switch --flake .#nixos
 ```
+
+## 📚 Docs
+
+- [Runbook](docs/runbook.md) — rebuild, rollback, recuperación y workarounds activos.
+- [Issue tracker](docs/agents/issue-tracker.md) — dónde publican los tickets las skills.
  
  

@@ -14,7 +14,6 @@
     ../../modules/desktop.nix
     ../../modules/searxng.nix
     ../../modules/dsh.nix
-    #../../modules/niri.nix
     ../../modules/theme.nix
   ];
 
@@ -25,7 +24,16 @@
   networking.networkmanager = {
     enable = true;
     wifi.powersave = false;
+    settings = {
+      device = {
+        "wifi.scan-rand-mac-address" = "no";
+      };
+      connection = {
+        "wifi.powersave" = 2;
+      };
+    };
   };
+
   time.timeZone = "America/Santiago";
 
   # --- nix-ld: unpatched binaries (LSP servers, VS Code, Node) ---
@@ -61,7 +69,9 @@
     enable = true;
     # 3080 (DSH web) and 8080 (LLM) bind to loopback, so this only matters if
     # their bind address changes. 80/443/3000 had no listeners.
-    allowedTCPPorts = [ 3080 8080 ];
+    # 3081 is dsh-pocket's phone proxy: it binds 0.0.0.0 by design, so this one
+    # has to be really open for the phone to reach the DSH UI.
+    allowedTCPPorts = [ 3080 3081 8080 ];
     allowedUDPPorts = [ 4950 4955 2302 2303 ];
     allowedUDPPortRanges = [ { from = 27000; to = 27050; } ];
   };

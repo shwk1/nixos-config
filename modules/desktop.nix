@@ -7,6 +7,48 @@
   services.displayManager.sddm = {
     enable = true;
     wayland.enable = true;
+    # The greeter must not run kwin. Two kwin instances handing over the DRM
+    # master at login throw "atomic commit failed: Permission denied" and can
+    # leave the session unable to present frames. weston is the nixpkgs default.
+    wayland.compositor = lib.mkForce "weston";
+
+    # Pin the login screen to the laptop panel. Weston's kiosk shell draws the
+    # greeter on the output that owns the seat, and the seat follows the first
+    # connected output -- HDMI-A-1 (the Kamvas pen display) here -- so eDP-1
+    # stayed black. Turning the external outputs off only for the greeter keeps
+    # the login on the built-in screen whatever is plugged in.
+    # shortcut: this re-creates the weston.ini nixpkgs generates internally
+    # (keyboard + libinput only); re-check it after a nixpkgs update.
+    wayland.compositorCommand = lib.mkForce (
+      let
+        xkb = config.services.xserver.xkb;
+        mouse = config.services.libinput.mouse;
+        greeterIni = pkgs.writeText "weston-greeter.ini" ''
+          [libinput]
+          enable-tap=${lib.boolToString mouse.tapping}
+          left-handed=${lib.boolToString mouse.leftHanded}
+
+          [keyboard]
+          keymap_model=${xkb.model}
+          keymap_layout=${xkb.layout}
+          keymap_variant=${xkb.variant}
+          keymap_options=${xkb.options}
+
+          [output]
+          name=HDMI-A-1
+          mode=off
+
+          [output]
+          name=DP-1
+          mode=off
+
+          [output]
+          name=DP-2
+          mode=off
+        '';
+      in
+      "${lib.getExe pkgs.weston} --shell=kiosk -c ${greeterIni}"
+    );
   };
 
   services.desktopManager.plasma6.enable = true;
@@ -23,13 +65,6 @@
 
   environment.systemPackages = with pkgs; [
     kdePackages.xdg-desktop-portal-kde
-    (pkgs.sddm-astronaut.override {
-      themeConfig = {
-        MainColor = "#2e3440";
-        AccentColor = "#88c0d0";
-        Background = "${./wallpapers/wallhaven-1jv6qw_2560x1440.png}";
-      };
-    })
   ];
 
   xdg.portal = {
@@ -57,12 +92,6 @@
     NIXOS_OZONE_WL = "1";
     MOZ_ENABLE_WAYLAND = "1";
     ELECTRON_OZONE_PLATFORM_HINT = "auto";
-    # Hermes Desktop (NVIDIA + Wayland) ships a fallback that routes ANGLE
-    # through SwiftShader (software rendering) and persists it in
-    # ~/.config/Hermes/nvidia-egl-fallback.json. The package reports version
-    # 0.0.0, so the marker never expires and the app stays CPU-bound. This
-    # forces a hardware GL retry.
-    HERMES_DESKTOP_NVIDIA_SWIFTSHADER = "0";
   };
 
   services.printing.enable = true;

@@ -1,2 +1,8 @@
 # Respaldos locales de ediciones en vuelo (ver .backups/README.md). No se versionan.
 .backups/
+
+# Tickets locales de /to-tickets (no se versionan).
+.scratch/
+
+# Symlink de `nix build` en la raíz (apunta a un toplevel, no es fuente).
+result

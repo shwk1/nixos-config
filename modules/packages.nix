@@ -6,6 +6,11 @@
 
   programs.gpu-screen-recorder.enable = true;
 
+  # --- GSR hardware encoding ---
+  # Driver 595 caps NVENC at API 13.0. GSR >= 6.1.7 pins nv-codec-headers
+  # 13.0.19.0 and patches ffmpeg to negotiate the NVENC API at runtime, so the
+  # old ffmpeg_8 override is gone: the argument was renamed to ffmpeg_9.
+
   environment.systemPackages = with pkgs; [
     # --- System & terminal ---
     neovim
@@ -70,9 +75,6 @@
       '';
     }) # Kenku FM: forced --disable-gpu.
     inputs.antigravity.packages.${pkgs.stdenv.hostPlatform.system}.google-antigravity-ide
-    # --- AI coding & agents ---
-    opencode
-    opencode-desktop
     # --- Gaming ---
     (prismlauncher.override {
       jdks = [
