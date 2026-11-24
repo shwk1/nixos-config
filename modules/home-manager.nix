@@ -222,7 +222,7 @@
       shellAliases = {
         l = "eza -lh --icons=auto";
         ls = "eza -1 --icons=auto";
-        rebuild = "nh os switch /home/shwki/nixos-config";
+        rebuild = "/home/shwki/.local/bin/rebuild";
         cleargb = "nh clean all";
         fastfetch = "/home/shwki/.config/fastfetch/gif-ascii/fastfetch-gif.sh";
       };
