@@ -1,65 +1,73 @@
-# ❄️ My NixOS Dotfiles
+# ❄️ NixOS Config — ASUS ROG Strix G16 (`G614PR`)
 
-![NixOS](https://img.shields.io/badge/NixOS-27385D?style=for-the-badge&logo=nixos&logoColor=white)
-![Asus](https://img.shields.io/badge/ASUS_ROG-0057D8?style=for-the-badge&logo=asus&logoColor=white)
-![KDE Plasma](https://img.shields.io/badge/KDE_Plasma-1D99F3?style=for-the-badge&logo=kde&logoColor=white)
+![NixOS](https://img.shields.io/badge/NixOS-Unstable-27385D?style=for-the-badge&logo=nixos&logoColor=white)
+![ASUS ROG](https://img.shields.io/badge/ASUS_ROG-G614PR-0057D8?style=for-the-badge&logo=asus&logoColor=white)
+![KDE Plasma 6](https://img.shields.io/badge/KDE_Plasma_6-Wayland-1D99F3?style=for-the-badge&logo=kde&logoColor=white)
 
-Configuration files for my **NixOS** system on **ASUS ROG Strix**.
+Configuración declarativa de **NixOS** (Flakes + Home Manager) para mi **ASUS ROG Strix G16 (`G614PR`)**.
 
-## 🖼️ Showcase
+## 🛠️ Stack Actual
 
-![Desktop Screenshot](https://placehold.co/800x450/1a1b26/FFF?text=Screenshot+Coming+Soon)
-## 🛠️ Tech Stack
-
-| Category | Component |
-|----------|-----------|
-| **OS** | NixOS Unstable |
-| **Host** | ASUS ROG Strix |
-| **DE** | KDE Plasma 6 |
-| **WM** | Niri (WIP) |
+| Categoría | Componente |
+|-----------|------------|
+| **OS / Kernel** | NixOS Unstable (`linuxPackages_latest`) |
+| **Bootloader** | GRUB + tema `MilkGrub` |
+| **Host** | ASUS ROG Strix G16 (`G614PR` · AMD + NVIDIA) |
+| **Escritorio** | KDE Plasma 6 (Wayland · `plasma-manager`) |
+| **Tema** | Stylix + `plasma-panel-colorizer` |
 | **Terminal** | Kitty |
 | **Shell** | Zsh + Starship |
-| **Editor** | Neovim / VSCode |
-| **Launcher** | Wofi / KRunner |
+| **Navegador** | Zen Browser |
+| **Editores** | Neovim · VS Code · Antigravity IDE |
+| **Red / Servicios** | Tailscale · SearXNG (local) · `llm-server` (on-demand) · DSH · Ananicy-cpp |
+| **Gestión Nix** | `nh` (rebuild y limpieza automática) |
 
-
-## 📂 Structure
+## 📂 Estructura
 
 ```text
-├── flake.nix          # Entry point (inputs & outputs)
+├── flake.nix                  # Inputs pinneados y salida nixosConfigurations.nixos
 ├── hosts/
-│   └── rog-strix/     # ASUS Laptop configuration
+│   └── rog-strix/
+│       ├── default.nix        # Red, firewall (tailscale0), usuario, nh, ananicy
+│       └── hardware-configuration.nix
 ├── modules/
-│   ├── asus.nix       # Fan curves & ROG Control
-│   ├── desktop.nix    # KDE Plasma 6 & Pipewire
-│   ├── games.nix      # Steam & Performance scripts
-│   ├── nvidia.nix     # GPU Drivers & Prime Offload
-│   └── ...
-└── MilkGrub/          # Bootloader Theme
+│   ├── asus.nix               # Soporte plataforma ASUS ROG
+│   ├── boot.nix               # GRUB, parámetros de kernel y linuxPackages_latest
+│   ├── desktop.nix            # KDE Plasma 6, PipeWire y servicios de sesión
+│   ├── dsh.nix                # Servicios DSH
+│   ├── games.nix              # Steam, GameMode y ajustes de gaming
+│   ├── hardware.nix           # Ajustes de hardware, audio y energía
+│   ├── home-manager.nix       # Configuración de usuario (Kitty, Zsh, Git, Plasma, Zen)
+│   ├── llm.nix                # Servidor LLM local bajo demanda (sandboxed)
+│   ├── nvidia.nix             # Driver NVIDIA y ajustes gráficos
+│   ├── packages.nix           # Paquetes de sistema y desarrollo
+│   ├── plasma.nix             # Configuración declarativa de KDE Plasma 6
+│   ├── searxng.nix            # Instancia local de SearXNG + Redis
+│   ├── theme.nix              # Stylix y paleta de colores
+│   └── zen.nix                # Perfil y extensiones de Zen Browser
+├── MilkGrub/                  # Tema de GRUB
+└── docs/                      # Runbooks operativos y políticas
 ```
 
-## 🚀 Installation
-
-To replicate this setup on a fresh NixOS installation:
+## 🚀 Uso y Rebuild
 
 ```bash
-# 1. Clone the repository
-git clone https://github.com/shwk1/dotfiles.git /etc/nixos
-```
-```bash
-# 2. Switch to the new configuration
-sudo nixos-rebuild switch --flake .#nixos
+# Clonar en ~/nixos-config
+git clone https://github.com/shwk1/nixos-config.git ~/nixos-config
+
+# Aplicar cambios (con nh o nixos-rebuild)
+nh os switch
+# o:
+sudo nixos-rebuild switch --flake ~/nixos-config#nixos
 ```
 
-## 📚 Docs
+## 📚 Documentación
 
 - [Runbook](docs/runbook.md) — rebuild, rollback, recuperación y workarounds activos.
 - [Issue tracker](docs/agents/issue-tracker.md) — dónde publican los tickets las skills.
 - [Respaldo del home](docs/backup.md) — restic, retención, restauración y alertas.
 - [Puertos y firewall](docs/network-ports.md) — quién escucha dónde y qué abre el firewall.
 - [Kernel y cuelgues](docs/kernel-policy.md) — rollback y captura de vmcore con kdump.
-- [Endurecimiento](docs/hardening.md) — sandbox del llm-server, rp_filter y decisiones negativas.
+- [Endurecimiento](docs/hardening.md) — sandbox del llm-server, `rp_filter` y decisiones negativas.
 - [Actualizaciones](docs/updates.md) — cadencia, inputs pinneados y firmware/BIOS.
 - [Cifrado del disco](docs/luks.md) — LUKS2 por reinstalación, qué se cifra y qué no.
- 
- 
