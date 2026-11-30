@@ -27,8 +27,8 @@
     # disables it whenever the ACPI _OSC hands control over; pcie-aspm-off below
     # forces the register writes for the case where it does not.
     "pcie_aspm.policy=performance"
-    "processor.max_cstate=1"
-    "idle=nomwait"
+    #"processor.max_cstate=1"
+    #"idle=nomwait"
     "iommu=pt"
     # No cma= pool: the ath12k "qmi dma allocation failed (7274496 B)" is
     # benign. The driver answers "will try later with small size" and recovers

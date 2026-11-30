@@ -52,9 +52,9 @@
     };
 
     # Pinned for the same reason, and this one ships a proprietary binary
-    # (2026-11-23).
+    # (2026-11-30).
     antigravity = {
-      url = "github:jacopone/antigravity-nix/6d55867d1411beb4dcfb74b5e15bad3a5843ac8d";
+      url = "github:jacopone/antigravity-nix/6e1ea646aeb410cdc181403fa63a37ac5e338e4f";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

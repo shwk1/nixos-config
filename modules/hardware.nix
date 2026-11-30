@@ -47,6 +47,10 @@
     KERNEL=="hidraw*", ATTRS{idVendor}=="256c", ATTRS{idProduct}=="2015", TAG+="uaccess", TAG+="udev-acl"
     SUBSYSTEM=="usb", ATTRS{idVendor}=="256c", ATTRS{idProduct}=="2015", TAG+="uaccess", TAG+="udev-acl"
     SUBSYSTEM=="input", ATTRS{idVendor}=="256c", ATTRS{idProduct}=="2015", ENV{ID_INPUT}="1", ENV{ID_INPUT_TABLET}="1"
+
+    # AULA HERO 68 Mini (372e:103e): vendor HID interface 2 is the config channel
+    # (page 0xFF60, report 9). Needed for WebHID in Chromium and for local tooling.
+    KERNEL=="hidraw*", ATTRS{idVendor}=="372e", ATTRS{idProduct}=="103e", TAG+="uaccess", TAG+="udev-acl"
   '';
 
   # Thunderbolt / USB4 support.

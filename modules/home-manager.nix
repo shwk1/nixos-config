@@ -102,6 +102,15 @@
       defaultApplications = {
         "x-scheme-handler/terminal" = [ "kitty.desktop" ];
         "text/x-shellscript" = [ "kitty.desktop" ];
+        "video/mp4" = [ "org.kde.haruna.desktop" ];
+        "video/x-matroska" = [ "org.kde.haruna.desktop" ];
+        "video/webm" = [ "org.kde.haruna.desktop" ];
+        "video/quicktime" = [ "org.kde.haruna.desktop" ];
+        "video/mpeg" = [ "org.kde.haruna.desktop" ];
+        "video/ogg" = [ "org.kde.haruna.desktop" ];
+        "video/vnd.avi" = [ "org.kde.haruna.desktop" ];
+        "video/mp2t" = [ "org.kde.haruna.desktop" ];
+        "video/x-ms-wmv" = [ "org.kde.haruna.desktop" ];
       };
     };
 
@@ -273,7 +282,7 @@
       settings = {
         user = {
           name = "shwki";
-          email = "cristobalbahamonde2003@gmail.com";
+          email = "131273340+shwk1@users.noreply.github.com";
         };
       };
     };
@@ -285,11 +294,5 @@
     # login and makes xdg-desktop-portal-kde log an unsupported
     # "org.gnome.desktop.interface" namespace. The KDE activation stays.
     stylix.targets.gnome.enable = false;
-
-    # 2026-11-23: home-manager removed its wayprompt module (nixpkgs dropped the
-    # package, unmaintained upstream) and stylix keeps a target that writes
-    # programs.wayprompt.*, so the build asserts on a dead option. Stylix has no
-    # way to know; the target is off until either comes back.
-    stylix.targets.wayprompt.enable = false;
   };
 }

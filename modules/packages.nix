@@ -41,6 +41,8 @@
     gnumake
     p7zip
     vscode
+    nil
+    nixfmt
     (rust-bin.stable.latest.default.override {
       extensions = [ "rust-src" "rust-analyzer" "clippy" "rustfmt" ];
     })
@@ -65,6 +67,7 @@
     pear-desktop
     obs-studio
     gpu-screen-recorder-gtk
+    haruna
     (let
       kenkuOrig = inputs.kenku-pkgs.packages.${pkgs.stdenv.hostPlatform.system}.kenku-fm;
     in pkgs.symlinkJoin {

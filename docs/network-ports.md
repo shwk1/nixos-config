@@ -68,16 +68,16 @@ sudo nft list ruleset | grep -n 'nixos-fw'
 Desde el teléfono con Tailscale (debe responder):
 
 ```bash
-curl -sS -m 5 -o /dev/null -w 'pocket %{http_code}\n' http://100.124.163.48:3081/
-curl -sS -m 5 http://100.124.163.48:8787/       # 404 JSON = peer-notify vivo
+curl -sS -m 5 -o /dev/null -w 'pocket %{http_code}\n' http://<TAILNET_IP>:3081/
+curl -sS -m 5 http://<TAILNET_IP>:8787/       # 404 JSON = peer-notify vivo
 ```
 
 Desde otro equipo de la LAN (debe fallar: timeout, no "connection refused"):
 
 ```bash
-nc -zvw3 192.168.1.140 3081
-nc -zvw3 192.168.1.140 8787
-curl -m 5 http://192.168.1.140:3080/
+nc -zvw3 <LAN_IP> 3081
+nc -zvw3 <LAN_IP> 8787
+curl -m 5 http://<LAN_IP>:3080/
 ```
 
 Un fallo por timeout es lo esperado (el firewall descarta); "connection refused" sería que
