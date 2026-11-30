@@ -40,7 +40,7 @@ el pin real es `flake.lock`, que está en git.
 | --- | --- | --- | --- |
 | `nixos-hardware` | `eb3c90bd715f` | 2026-11-23 | un quirk de hardware no debe llegar solo a la máquina que se está diagnosticando |
 | `kenku-pkgs` | `974677ec4819` | 2026-11-23 | repo de terceros que baja un binario propietario |
-| `antigravity` | `6d55867d1411` | 2026-11-23 | binario propietario |
+| `antigravity` | `6e1ea646aeb4` | 2026-11-30 | binario propietario |
 
 Para mover uno: cambiar la revisión en la URL de `flake.nix`, correr `nix flake lock --update-input <nombre>`
 y revisar el diff de `flake.lock` antes de construir.
