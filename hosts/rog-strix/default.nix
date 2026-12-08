@@ -12,6 +12,7 @@
     ../../modules/boot.nix
     ../../modules/packages.nix
     ../../modules/desktop.nix
+    ../../modules/niri.nix
     ../../modules/searxng.nix
     ../../modules/dsh.nix
     ../../modules/theme.nix

@@ -30,10 +30,29 @@
     enable = true;
 
     workspace = {
+      theme = "breeze-dark";
       iconTheme = "Papirus-Dark";
+      widgetStyle = "klassy";
+      windowDecorations = {
+        library = "org.kde.klassy";
+        theme = "Klassy";
+      };
+      wallpaper = ./wallpapers/subahibi-piano.png;
+      splashScreen = {
+        engine = "none";
+        theme = "None";
+      };
       cursor = {
         theme = "Bibata-Modern-Ice";
         size = 24;
+      };
+    };
+
+    kscreenlocker = {
+      appearance = {
+        wallpaper = ./wallpapers/subahibi-piano-standing.png;
+        alwaysShowClock = true;
+        showMediaControls = true;
       };
     };
 
@@ -52,7 +71,10 @@
       kwin = {
         "Window Maximize" = "Meta+Up";
         "Window Minimize" = "Meta+Down";
+        "Window Quick Tile Left" = "Meta+Left";
+        "Window Quick Tile Right" = "Meta+Right";
         "Window Close" = "Meta+Q";
+        "Overview" = "Meta+Tab";
         "Walk Through Windows" = "Alt+Tab";
         "Switch to Desktop 1" = "Meta+1";
         "Switch to Desktop 2" = "Meta+2";
@@ -62,44 +84,71 @@
     };
 
     # ==========================================================================
-    # Two-panel layout (top + bottom)
+    # Two-panel layout (full-width macOS-style top bar + floating bottom dock)
     # ==========================================================================
     panels = [
       # ------------------------------------------------------------------------
-      # 1. Top panel: status bar with pills and HUD sensors.
+      # 1. Top panel: slim full-width smoked-glass bar.
       # ------------------------------------------------------------------------
       {
         location = "top";
         alignment = "center";
-        height = 36;
-        floating = true;
+        height = 30;
+        floating = false;
+        lengthMode = "fill";
 
         widgets = [
-          # Style engine (exact ID Plasma indexes).
-          "luisbocanegra.panel.colorizer"
+          # Style engine: hidden icon, full-width smoked-glass bar with 1px hairline.
+          {
+            name = "luisbocanegra.panel.colorizer";
+            config.General = {
+              isEnabled = true;
+              hideWidget = true;
+              globalSettings = builtins.readFile ./config/topbar-global.json;
+            };
+          }
 
-          # Left island: Kickoff menu.
+          # Left island: Nix launcher + clean numeric virtual desktop indicator.
           {
             kickoff = {
               sortAlphabetically = true;
               icon = "nix-snowflake";
             };
           }
+          {
+            pager.general = {
+              showWindowOutlines = false;
+              showOnlyCurrentScreen = true;
+              displayedText = "desktopNumber";
+            };
+          }
 
-          # Circular resource sensors (HUD style).
-          "org.kde.plasma.systemmonitor.cpu"
-          "org.kde.plasma.systemmonitor.memory"
-          "org.kde.plasma.systemmonitor.diskusage"
-          "org.kde.plasma.systemmonitor.net"
-
-          # Elastic central spacer: pushes the status cluster right.
+          # Left elastic spacer: centers the clock island.
           "org.kde.plasma.panelspacer"
 
-          # Right island: system tray.
+          # Center island: bold 24h clock (date on click via calendar popup).
+          {
+            digitalClock = {
+              calendar.firstDayOfWeek = "monday";
+              time.format = "24h";
+              date.enable = false;
+              font = {
+                family = "Plus Jakarta Sans";
+                weight = 600;
+                size = 11;
+              };
+            };
+          }
+
+          # Right elastic spacer: pushes right island to the right edge.
+          "org.kde.plasma.panelspacer"
+
+          # Right island: compact system tray + quick lock/logout/power button.
           {
             systemTray = {
               items = {
                 shown = [
+                  "org.kde.plasma.mediacontroller"
                   "org.kde.plasma.volume"
                   "org.kde.plasma.networkmanagement"
                   "org.kde.plasma.battery"
@@ -108,52 +157,44 @@
               };
             };
           }
-
-          # Divider.
-          "org.kde.plasma.panelspacer"
-
-          # Weather and two-line clock.
-          "org.kde.plasma.weather"
-          {
-            digitalClock = {
-              calendar.firstDayOfWeek = "monday";
-              time.format = "12h";
-              date = {
-                enable = true;
-                position = "belowTime";
-                format = "isoDate";
-              };
-            };
-          }
-
-          # Divider.
-          "org.kde.plasma.panelspacer"
-
-          # Trash.
-          "org.kde.plasma.trash"
+          "org.kde.plasma.lock_logout"
         ];
       }
 
       # ------------------------------------------------------------------------
-      # 2. Bottom panel: floating centered dock.
+      # 2. Bottom panel: compact floating centered smoked-glass dock.
       # ------------------------------------------------------------------------
       {
         location = "bottom";
         alignment = "center";
-        height = 50;
+        height = 46;
         floating = true;
         hiding = "dodgewindows";
+        lengthMode = "fit";
 
         widgets = [
+          {
+            name = "luisbocanegra.panel.colorizer";
+            config.General = {
+              isEnabled = true;
+              hideWidget = true;
+              globalSettings = builtins.readFile ./config/dock-global.json;
+            };
+          }
+
           # Dock-style task bar.
           {
             iconTasks = {
+              appearance.showTooltips = true;
+              behavior = {
+                grouping.method = "byProgramName";
+                middleClickAction = "close";
+              };
               launchers = [
                 "applications:kitty.desktop"
                 "applications:zen-beta.desktop"
                 "applications:org.kde.dolphin.desktop"
                 "applications:steam.desktop"
-                "applications:heroic.desktop"
               ];
             };
           }
@@ -162,18 +203,58 @@
     ];
 
     # ==========================================================================
-    # KWin: latency and blur
+    # KWin, Klassy, KRunner & notifications
     # ==========================================================================
     configFile = {
       "kdeglobals"."KDE"."SingleClick" = false;
+      "kdeglobals"."KDE"."AnimationDurationFactor" = 0.5;
+      "ksmserverrc"."General"."loginMode" = "emptySession";
       "kwinrc"."Compositing"."LatencyPolicy" = "Low";
+      "kwinrc"."Windows"."Placement" = "Centered";
+      "kwinrc"."Tiling"."padding" = 8;
 
-      # Monochrome frosted blur (My Rice style).
-      # Force Blur (forceblurEnabled + Effect-forceblur.*) was removed on
-      # 2026-11-05: the third-party effect is not installed, so those keys were
-      # inert and only added compositor work to a display stack that already
-      # fails atomic commits.
+      # Native KWin frosted blur + smooth desktop slide (Force Blur stays removed).
       "kwinrc"."Plugins"."blurEnabled" = true;
+      "kwinrc"."Plugins"."slideEnabled" = true;
+      "kwinrc"."Plugins"."wobblywindowsEnabled" = false;
+      "kwinrc"."Plugins"."diminactiveEnabled" = false;
+      "kwinrc"."Effect-blur"."BlurStrength" = 10;
+      "kwinrc"."Effect-blur"."NoiseStrength" = 2;
+
+      # Klassy window decorations: minimalist circular buttons, subtle 1px border & translucent titlebar.
+      "klassyrc"."Windeco"."CornerRadius" = 10;
+      "klassyrc"."Windeco"."DrawTitleBarSeparator" = false;
+      "klassyrc"."Windeco"."ButtonShape" = "ShapeSmallCircle";
+      "klassyrc"."Windeco"."ButtonSpacingLeft" = 6;
+      "klassyrc"."Windeco"."ButtonSpacingRight" = 6;
+      "klassyrc"."Windeco"."TitlebarTopMargin" = 4;
+      "klassyrc"."Windeco"."TitlebarBottomMargin" = 4;
+      "klassyrc"."Windeco"."ActiveTitlebarOpacity" = 92;
+      "klassyrc"."Windeco"."InactiveTitlebarOpacity" = 86;
+      "klassyrc"."Windeco"."OpaqueTitleBar" = false;
+      "klassyrc"."Windeco"."ThinWindowOutlineStyleActive" = "WindowOutlineAccentColor";
+      "klassyrc"."Windeco"."ThinWindowOutlineStyleInactive" = "WindowOutlineTranslucentContrast";
+      "klassyrc"."Windeco"."ThinWindowOutlineThickness" = 1.0;
+      "klassyrc"."Windeco"."ShadowStrength" = 50;
+      "klassyrc"."Windeco"."ShadowSize" = "ShadowMedium";
+
+      # KRunner centered (Spotlight-style), clean notifications & minimal Dolphin.
+      "krunnerrc"."General"."FreeFloating" = true;
+      "krunnerrc"."General"."historyBehavior" = "ImmediateCompletion";
+      "plasmanotifyrc"."Notifications"."PopupPosition" = "TopRight";
+      "plasmanotifyrc"."Notifications"."PopupTimeout" = 5000;
+      "dolphinrc"."MainWindow"."MenuBar" = "Disabled";
+      "dolphinrc"."General"."RememberOpenedTabs" = false;
+      "dolphinrc"."General"."ShowFullPath" = false;
+      "dolphinrc"."General"."ShowToolTips" = true;
+      "dolphinrc"."IconsMode"."PreviewSize" = 64;
     };
+  };
+
+  # Hide unnecessary XDG autostart entries on NixOS/KDE Plasma.
+  xdg.configFile = {
+    "autostart/org.kde.discover.notifier.desktop".text = "[Desktop Entry]\nHidden=true\n";
+    "autostart/nm-applet.desktop".text = "[Desktop Entry]\nHidden=true\n";
+    "autostart/orca-autostart.desktop".text = "[Desktop Entry]\nHidden=true\n";
   };
 }

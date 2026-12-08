@@ -1,8 +1,8 @@
-{ config, pkgs, lib, ...}: {
+{ config, pkgs, lib, ... }: {
   stylix = {
     enable = true;
-    image = ./wallpapers/wallhaven-1jv6qw_2560x1440.png ;
-    base16Scheme = "${pkgs.base16-schemes}/share/themes/nord.yaml";
+    image = ./wallpapers/subahibi-piano.png;
+    base16Scheme = "${pkgs.base16-schemes}/share/themes/rose-pine.yaml";
 
     polarity = "dark";
 
@@ -14,7 +14,7 @@
 
     opacity = {
       applications = 1.0;
-      terminal = 0.70;
+      terminal = 0.78;
       desktop = 0.85;
       popups = 1.0;
     };
@@ -28,10 +28,9 @@
         package = pkgs.noto-fonts;
         name = "Noto Serif";
       };
-
       sansSerif = {
-        package = pkgs.dejavu_fonts;
-        name = "DejaVu Sans";
+        package = pkgs.plus-jakarta-sans;
+        name = "Plus Jakarta Sans";
       };
 
       sizes = {

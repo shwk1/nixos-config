@@ -80,6 +80,7 @@
           --add-flags "--disable-gpu"
       '';
     }) # Kenku FM: forced --disable-gpu.
+    inputs.antigravity.packages.${pkgs.stdenv.hostPlatform.system}.google-antigravity
     inputs.antigravity.packages.${pkgs.stdenv.hostPlatform.system}.google-antigravity-ide
     # --- Gaming ---
     (prismlauncher.override {
@@ -102,6 +103,30 @@
     cloudflare-warp
 
     # --- Scripts & patches ---
+
+    # Gemini Desktop: isolated Chromium web app window for gemini.google.com.
+    (pkgs.symlinkJoin {
+      name = "gemini-desktop";
+      paths = [
+        (pkgs.writeShellScriptBin "gemini-desktop" ''
+          exec ${pkgs.chromium}/bin/chromium \
+            --app="https://gemini.google.com" \
+            --user-data-dir="$HOME/.local/share/gemini-desktop" \
+            --class="gemini-desktop" \
+            --ozone-platform-hint=auto \
+            "$@"
+        '')
+        (pkgs.makeDesktopItem {
+          name = "gemini-desktop";
+          desktopName = "Gemini Desktop";
+          comment = "Google Gemini standalone web app";
+          exec = "gemini-desktop";
+          icon = "chromium";
+          startupWMClass = "gemini-desktop";
+          categories = [ "Network" "Utility" ];
+        })
+      ];
+    })
 
     # Tidal: disable GPU.
     (pkgs.symlinkJoin {

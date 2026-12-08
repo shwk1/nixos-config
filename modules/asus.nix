@@ -2,47 +2,47 @@
 
 {
   # ============================================================================
-  # ASUS services and MUX switch
+  # ASUS ROG Strix G16 (G614PR) — Custom daemon (rog-g614d), CLI & ratatui TUI
   # ============================================================================
 
-  # Main ASUS daemon: fan curves, profiles and RGB.
-  services.asusd = {
-    enable = true;
-  };
+  # Reemplaza asusd/asusctl por nuestro propio controlador ligero en Rust.
+  services.asusd.enable = false;
 
-  # GPU switching daemon. Off: it conflicts with the RTX 50 series in Dedicated MUX mode.
+  # GPU switching daemon. Off: conflicts with the RTX 50 series in Dedicated MUX mode.
   services.supergfxd.enable = false;
-  # systemd.services.supergfxd.path = [ pkgs.pciutils ];
 
   # Avoid power-profile conflicts.
   services.power-profiles-daemon.enable = false;
 
+  services.rog-g614 = {
+    enable = true;
+    acProfile = "balanced";
+    batteryProfile = "quiet";
+    chargeLimit = 80;
+    remapCopilotToRightCtrl = true;
+    m4Keycodes = [ 203 ];
+    m5Keycodes = [ ];
+    m4Action = "cycle_profile";
+    m5Action = "none";
+  };
+
   # ============================================================================
-  # System packages
+  # Fan curves (quiet at idle, controlled under load) vía rogctl
   # ============================================================================
 
-  environment.systemPackages = with pkgs; [
-    asusctl      # CLI and rog-control-center
-    supergfxctl  # MUX switch control
-  ];
-
-  # ============================================================================
-  # Fan curves (quiet at idle, controlled under load)
-  # ============================================================================
-
-  systemd.services.asusctl-persistence = {
-    after = [ "graphical.target" "asusd.service" ];
-    wantedBy = [ "graphical.target" ];
-    path = [ pkgs.asusctl pkgs.coreutils ];
+  systemd.services.rog-g614-fan-curves = {
+    description = "Apply custom G614PR fan curves via rogctl";
+    after = [ "rog-g614d.service" ];
+    wants = [ "rog-g614d.service" ];
+    wantedBy = [ "multi-user.target" ];
+    path = [ config.services.rog-g614.package pkgs.coreutils ];
     serviceConfig = {
       Type = "oneshot";
       RemainAfterExit = true;
     };
     script = ''
-      # `after=` orders units but does not wait for asusd to be ready; without
-      # this poll asusctl fails and the old `|| true` hid it.
       for _ in $(seq 1 30); do
-        ${pkgs.systemd}/bin/systemctl is-active --quiet asusd.service && break
+        [ -S /run/rog-g614d.sock ] && break
         sleep 1
       done
 
@@ -51,48 +51,28 @@
         "$@" || { echo "aviso: falló: $*" >&2; fallos=$((fallos + 1)); }
       }
 
-      # -------------------------------------------------------------------------
       # Quiet
-      # -------------------------------------------------------------------------
-      asusctl profile set quiet
-      # CPU: silent at idle, gentle ramp-up.
-      aplica asusctl fan-curve --mod-profile quiet --fan cpu --data "30c:0%,45c:0%,55c:10%,65c:20%,75c:35%,82c:50%,88c:65%,93c:80%" --enable-fan-curve true
-      # GPU: off at idle.
-      aplica asusctl fan-curve --mod-profile quiet --fan gpu --data "30c:0%,45c:0%,55c:10%,65c:20%,75c:35%,80c:50%,85c:65%,87c:80%" --enable-fan-curve true
-      # MID: keeps VRMs cool even in quiet mode.
-      aplica asusctl fan-curve --mod-profile quiet --fan mid --data "30c:0%,45c:15%,55c:25%,65c:35%,75c:50%,82c:65%,87c:75%,92c:85%" --enable-fan-curve true
-      aplica asusctl fan-curve --mod-profile quiet --enable-fan-curves true
+      aplica rogctl profile set quiet
+      aplica rogctl fan set cpu "30:0,45:0,55:10,65:20,75:35,82:50,88:65,93:80"
+      aplica rogctl fan set gpu "30:0,45:0,55:10,65:20,75:35,80:50,85:65,87:80"
+      aplica rogctl fan set mid "30:0,45:15,55:25,65:35,75:50,82:65,87:75,92:85"
 
-      # -------------------------------------------------------------------------
-      # Balanced (Equilibrado: silencioso en reposo, firme bajo carga real)
-      # -------------------------------------------------------------------------
-      asusctl profile set balanced
-      # CPU: Permite silencio total o RPM bajas hasta los 60°C.
-      aplica asusctl fan-curve --mod-profile balanced --fan cpu --data "30c:0%,45c:0%,55c:10%,65c:25%,75c:45%,82c:65%,88c:85%,93c:100%" --enable-fan-curve true
+      # Balanced
+      aplica rogctl profile set balanced
+      aplica rogctl fan set cpu "30:0,45:0,55:10,65:25,75:45,82:65,88:85,93:100"
+      aplica rogctl fan set gpu "30:0,45:0,55:0,65:25,75:50,80:70,85:85,87:100"
+      aplica rogctl fan set mid "30:0,45:0,55:15,65:25,72:45,80:65,85:80,90:95"
 
-      # GPU: Menos histéresis agresiva en temperaturas medias.
-      aplica asusctl fan-curve --mod-profile balanced --fan gpu --data "30c:0%,45c:0%,55c:0%,65c:25%,75c:50%,80c:70%,85c:85%,87c:100%" --enable-fan-curve true
-
-      # MID: Evita que entre a 5500 RPM si no hay carga real.
-      aplica asusctl fan-curve --mod-profile balanced --fan mid --data "30c:0%,45c:0%,55c:15%,65c:25%,72c:45%,80c:65%,85c:80%,90c:95%" --enable-fan-curve true
-      aplica asusctl fan-curve --mod-profile balanced --enable-fan-curves true
-
-      # -------------------------------------------------------------------------
-      # Performance (maximum cooling for sustained GPU/LLM load)
-      # -------------------------------------------------------------------------
-      asusctl profile set performance
-      # CPU: high continuous airflow.
-      aplica asusctl fan-curve --mod-profile performance --fan cpu --data "30c:0%,45c:20%,55c:30%,65c:45%,75c:60%,83c:75%,90c:90%,95c:100%" --enable-fan-curve true
-      # GPU.
-      aplica asusctl fan-curve --mod-profile performance --fan gpu --data "30c:0%,45c:20%,55c:30%,65c:45%,75c:60%,80c:75%,85c:90%,87c:100%" --enable-fan-curve true
-      # MID: maximum heat evacuation from VRMs and VRAM.
-      aplica asusctl fan-curve --mod-profile performance --fan mid --data "30c:0%,45c:25%,55c:35%,65c:50%,75c:65%,83c:80%,90c:90%,95c:100%" --enable-fan-curve true
-      aplica asusctl fan-curve --mod-profile performance --enable-fan-curves true
+      # Performance
+      aplica rogctl profile set performance
+      aplica rogctl fan set cpu "30:0,45:20,55:30,65:45,75:60,83:75,90:90,95:100"
+      aplica rogctl fan set gpu "30:0,45:20,55:30,65:45,75:60,80:75,85:90,87:100"
+      aplica rogctl fan set mid "30:0,45:25,55:35,65:50,75:65,83:80,90:90,95:100"
 
       # Boot into Balanced.
-      asusctl profile set balanced
+      aplica rogctl profile set balanced
       if [ "$fallos" -gt 0 ]; then
-        echo "aviso: $fallos llamadas a asusctl fallaron (revisa asusd y el modelo)" >&2
+        echo "aviso: $fallos llamadas a rogctl fallaron" >&2
       fi
     '';
   };

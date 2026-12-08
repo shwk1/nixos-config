@@ -1,0 +1,68 @@
+# Noctalia 5.6 declarative configuration (Niri + Subahibi Smoked Glass)
+
+[bar]
+order = [ "default" ]
+
+[bar.default]
+enabled = true
+position = "top"
+thickness = 34
+margin_edge = 0
+margin_ends = 100
+margin_opposite_edge = 0
+padding = 14
+widget_spacing = 6
+concave_edge_corners = true
+radius = 12
+radius_top_left = 12
+radius_top_right = 12
+radius_bottom_left = 12
+radius_bottom_right = 12
+background_opacity = 0.84
+border = "outline_variant"
+border_width = 1.0
+compositor_blur = true
+shadow = true
+hover_highlight = true
+font_scale = 1.0
+font_weight = 500
+reserve_space = true
+start = [ "launcher", "workspaces" ]
+center = [ "clock" ]
+end = [
+    "media",
+    "tray",
+    "notifications",
+    "network",
+    "volume",
+    "battery",
+    "control-center"
+]
+
+[dock]
+enabled = false
+
+[notification]
+background_opacity = 0.88
+position = "top_right"
+
+[osd]
+background_opacity = 0.88
+position = "top_center"
+
+[theme]
+source = "wallpaper"
+mode = "dark"
+wallpaper_scheme = "m3-tonal-spot"
+
+[wallpaper.default]
+path = "/home/shwki/nixos-config/modules/wallpapers/subahibi-piano.png"
+
+[wallpaper.last]
+path = "/home/shwki/nixos-config/modules/wallpapers/subahibi-piano.png"
+
+[wallpaper.monitors.eDP-1]
+path = "/home/shwki/nixos-config/modules/wallpapers/subahibi-piano.png"
+
+[wallpaper.monitors.HDMI-A-1]
+path = "/home/shwki/nixos-config/modules/wallpapers/subahibi-piano.png"
