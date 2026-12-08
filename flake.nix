@@ -58,6 +58,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Custom ROG Strix G16 (G614PR) daemon, CLI and ratatui TUI.
+    rog-g614 = {
+      url = "path:/home/shwki/Documents/rog-strix-g16-control";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
   };
 
   outputs = { self, nixpkgs, nixos-hardware, rust-overlay, home-manager, zen-browser, kenku-pkgs, ... }@inputs: {
@@ -70,6 +76,7 @@
         nixos-hardware.nixosModules.common-pc-laptop-ssd
 
         inputs.stylix.nixosModules.stylix
+        inputs.rog-g614.nixosModules.default
 
         home-manager.nixosModules.home-manager
         {

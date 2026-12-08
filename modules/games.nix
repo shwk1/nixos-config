@@ -83,7 +83,7 @@ in
       if [ -f /sys/devices/system/cpu/cpufreq/boost ]; then
         echo 0 | sudo tee /sys/devices/system/cpu/cpufreq/boost
       fi
-      asusctl profile set quiet
+      rogctl profile set quiet
     '')
 
     (pkgs.writeShellScriptBin "mode-boost" ''
@@ -91,7 +91,7 @@ in
       if [ -f /sys/devices/system/cpu/cpufreq/boost ]; then
         echo 1 | sudo tee /sys/devices/system/cpu/cpufreq/boost
       fi
-      asusctl profile set balanced
+      rogctl profile set balanced
     '')
   ];
 }

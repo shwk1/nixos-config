@@ -19,6 +19,7 @@
   home-manager.users.shwki = { config, pkgs, lib, ... }: {
     imports = [
       ./plasma.nix
+      ./niri-home.nix
       ./zen.nix
     ];
     home.stateVersion = "25.11";
@@ -89,11 +90,11 @@
         # forces client-side decoration mode and the window ends up frameless,
         # so it can only be closed with `exit`.
       };
-      # stylix appends its base16 include after `settings`, so the Nord
-      # #2e3440 background wins there; re-assert a darker base after the
-      # include so the glass reads as smoked instead of solid grey.
+      # stylix appends its base16 include after `settings`, so the base16
+      # background wins there; re-assert a darker smoked Rosé Pine base so the
+      # glass reads deep and clean over bright wallpaper areas.
       extraConfig = lib.mkAfter ''
-        background #0b0e14
+        background #15131f
       '';
     };
 
@@ -146,9 +147,9 @@
         {
           "type": "title",
           "color": {
-            "user": "blue",
+            "user": "magenta",
             "at": "bright_black",
-            "host": "cyan"
+            "host": "red"
           }
         },
         {
@@ -156,35 +157,35 @@
           "string": "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
         },
 
-        { "type": "os", "key": "󰣇 OS         ", "keyColor": "cyan" },
-        { "type": "host", "key": "󰌢 Host       ", "keyColor": "cyan" },
-        { "type": "kernel", "key": " Kernel     ", "keyColor": "cyan" },
-        { "type": "uptime", "key": "󰅐 Uptime     ", "keyColor": "cyan" },
-        { "type": "packages", "key": "󰏖 Packages   ", "keyColor": "cyan" },
+        { "type": "os", "key": "󰣇 OS         ", "keyColor": "magenta" },
+        { "type": "host", "key": "󰌢 Host       ", "keyColor": "magenta" },
+        { "type": "kernel", "key": " Kernel     ", "keyColor": "magenta" },
+        { "type": "uptime", "key": "󰅐 Uptime     ", "keyColor": "magenta" },
+        { "type": "packages", "key": "󰏖 Packages   ", "keyColor": "magenta" },
 
         {
           "type": "separator",
           "string": "────────────────────────────────────────────────"
         },
 
-        { "type": "de", "key": "󰧨 Desktop    ", "keyColor": "blue" },
-        { "type": "wm", "key": "󰖯 WM         ", "keyColor": "blue" },
-        { "type": "terminal", "key": " Terminal   ", "keyColor": "blue" },
-        { "type": "shell", "key": " Shell      ", "keyColor": "blue" },
-        { "type": "display", "key": "󰍹 Display    ", "keyColor": "blue" },
+        { "type": "de", "key": "󰧨 Desktop    ", "keyColor": "cyan" },
+        { "type": "wm", "key": "󰖯 WM         ", "keyColor": "cyan" },
+        { "type": "terminal", "key": " Terminal   ", "keyColor": "cyan" },
+        { "type": "shell", "key": " Shell      ", "keyColor": "cyan" },
+        { "type": "display", "key": "󰍹 Display    ", "keyColor": "cyan" },
 
         {
           "type": "separator",
           "string": "────────────────────────────────────────────────"
         },
 
-        { "type": "cpu", "key": "󰍛 CPU        ", "keyColor": "cyan", "temp": true },
-        { "type": "gpu", "key": "󰢮 GPU        ", "keyColor": "cyan", "temp": true },
-        { "type": "memory", "key": "󰑭 Memory     ", "keyColor": "cyan", "format": "{used} / {total} ({percentage})" },
-        { "type": "swap", "key": "󰓡 Swap       ", "keyColor": "cyan", "format": "{used} / {total} ({percentage})" },
-        { "type": "disk", "key": " Disk (/)   ", "keyColor": "cyan", "folders": ["/"] },
-        { "type": "disk", "key": " Data       ", "keyColor": "cyan", "folders": ["/mnt/data"] },
-        { "type": "battery", "key": "󰁹 Battery    ", "keyColor": "cyan" },
+        { "type": "cpu", "key": "󰍛 CPU        ", "keyColor": "red", "temp": true },
+        { "type": "gpu", "key": "󰢮 GPU        ", "keyColor": "red", "temp": true },
+        { "type": "memory", "key": "󰑭 Memory     ", "keyColor": "red", "format": "{used} / {total} ({percentage})" },
+        { "type": "swap", "key": "󰓡 Swap       ", "keyColor": "red", "format": "{used} / {total} ({percentage})" },
+        { "type": "disk", "key": " Disk (/)   ", "keyColor": "red", "folders": ["/"] },
+        { "type": "disk", "key": " Data       ", "keyColor": "red", "folders": ["/mnt/data"] },
+        { "type": "battery", "key": "󰁹 Battery    ", "keyColor": "red" },
 
         {
           "type": "separator",
@@ -214,9 +215,51 @@
       };
     };
 
-    programs.starship.enable = true;
-    programs.starship.enableZshIntegration = true;
+    programs.starship = {
+      enable = true;
+      enableZshIntegration = true;
+      settings = {
+        add_newline = false;
+        format = "$directory$git_branch$git_status$cmd_duration$character";
+        directory = {
+          style = "bold #ebbcba";
+          truncation_length = 3;
+          truncation_symbol = "…/";
+        };
+        git_branch = {
+          symbol = " ";
+          style = "bold #c4a7e7";
+          format = "[$symbol$branch]($style) ";
+        };
+        git_status = {
+          style = "bold #f6c177";
+          format = "([$all_status$ahead_behind]($style) )";
+        };
+        cmd_duration = {
+          min_time = 2000;
+          style = "#908caa";
+          format = "[$duration]($style) ";
+        };
+        character = {
+          success_symbol = "[❯](bold #9ccfd8)";
+          error_symbol = "[❯](bold #eb6f92)";
+        };
+      };
+    };
     programs.ranger.enable = true;
+    programs.yazi = {
+      enable = true;
+      enableZshIntegration = true;
+      shellWrapperName = "yy";
+      settings = {
+        mgr = {
+          show_hidden = false;
+          sort_by = "natural";
+          sort_dir_first = true;
+          linemode = "size";
+        };
+      };
+    };
 
     # --- Zsh ---
     programs.zsh = {
@@ -233,7 +276,6 @@
         ls = "eza -1 --icons=auto";
         rebuild = "/home/shwki/.local/bin/rebuild";
         cleargb = "nh clean all";
-        fastfetch = "/home/shwki/.config/fastfetch/gif-ascii/fastfetch-gif.sh";
       };
     };
 

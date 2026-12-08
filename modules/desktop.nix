@@ -1,61 +1,106 @@
 { config, pkgs, lib, ... }:
 
+let
+  # SDDM Astronaut themed to match Rosé Pine + smoked glass wallpaper.
+  sddmTheme =
+    (pkgs.sddm-astronaut.override {
+      embeddedTheme = "astronaut";
+      themeConfig = {
+        ScreenWidth = "1920";
+        ScreenHeight = "1200";
+        Font = "Plus Jakarta Sans";
+        FontSize = "13";
+        RoundCorners = "14";
+        HourFormat = "HH:mm";
+        DateFormat = "dddd d MMMM";
+
+        Background = "Backgrounds/subahibi-piano-standing.png";
+        CropBackground = "true";
+        DimBackground = "0.22";
+        DimBackgroundColor = "#191724";
+
+        # Right-side frosted panel leaves the piano/character unobstructed on the left.
+        FormPosition = "right";
+        HaveFormBackground = "true";
+        PartialBlur = "true";
+        BlurMax = "48";
+        Blur = "1.5";
+
+        HeaderTextColor = "#e0def4";
+        DateTextColor = "#e0def4";
+        TimeTextColor = "#e0def4";
+
+        FormBackgroundColor = "#191724";
+        BackgroundColor = "#191724";
+
+        LoginFieldBackgroundColor = "#1f1d2e";
+        PasswordFieldBackgroundColor = "#1f1d2e";
+        LoginFieldTextColor = "#e0def4";
+        PasswordFieldTextColor = "#e0def4";
+        UserIconColor = "#ebbcba";
+        PasswordIconColor = "#ebbcba";
+        PlaceholderTextColor = "#908caa";
+        WarningColor = "#eb6f92";
+
+        LoginButtonTextColor = "#191724";
+        LoginButtonBackgroundColor = "#ebbcba";
+        SystemButtonsIconsColor = "#e0def4";
+        SessionButtonTextColor = "#e0def4";
+        VirtualKeyboardButtonTextColor = "#e0def4";
+
+        DropdownTextColor = "#e0def4";
+        DropdownSelectedBackgroundColor = "#26233a";
+        DropdownBackgroundColor = "#191724";
+
+        HighlightTextColor = "#191724";
+        HighlightBackgroundColor = "#ebbcba";
+        HighlightBorderColor = "#ebbcba";
+
+        HoverUserIconColor = "#c4a7e7";
+        HoverPasswordIconColor = "#c4a7e7";
+        HoverSystemButtonsIconsColor = "#ebbcba";
+        HoverSessionButtonTextColor = "#ebbcba";
+        HoverVirtualKeyboardButtonTextColor = "#ebbcba";
+      };
+    }).overrideAttrs (old: {
+      installPhase = (old.installPhase or "") + ''
+        chmod u+w $out/share/sddm/themes/sddm-astronaut-theme/Backgrounds
+        install -Dm644 ${./wallpapers/subahibi-piano-standing.png} \
+          $out/share/sddm/themes/sddm-astronaut-theme/Backgrounds/subahibi-piano-standing.png
+      '';
+    });
+in
 {
   # ============================================================================
   # KDE Plasma 6 + SDDM
   # ============================================================================
   services.displayManager.sddm = {
     enable = true;
-    wayland.enable = true;
-    # The greeter must not run kwin. Two kwin instances handing over the DRM
-    # master at login throw "atomic commit failed: Permission denied" and can
-    # leave the session unable to present frames. weston is the nixpkgs default.
-    wayland.compositor = lib.mkForce "weston";
-
-    # Pin the login screen to the laptop panel. Weston's kiosk shell draws the
-    # greeter on the output that owns the seat, and the seat follows the first
-    # connected output -- HDMI-A-1 (the Kamvas pen display) here -- so eDP-1
-    # stayed black. Turning the external outputs off only for the greeter keeps
-    # the login on the built-in screen whatever is plugged in.
-    # shortcut: this re-creates the weston.ini nixpkgs generates internally
-    # (keyboard + libinput only); re-check it after a nixpkgs update.
-    wayland.compositorCommand = lib.mkForce (
-      let
-        xkb = config.services.xserver.xkb;
-        mouse = config.services.libinput.mouse;
-        greeterIni = pkgs.writeText "weston-greeter.ini" ''
-          [libinput]
-          enable-tap=${lib.boolToString mouse.tapping}
-          left-handed=${lib.boolToString mouse.leftHanded}
-
-          [keyboard]
-          keymap_model=${xkb.model}
-          keymap_layout=${xkb.layout}
-          keymap_variant=${xkb.variant}
-          keymap_options=${xkb.options}
-
-          [output]
-          name=HDMI-A-1
-          mode=off
-
-          [output]
-          name=DP-1
-          mode=off
-
-          [output]
-          name=DP-2
-          mode=off
-        '';
-      in
-      "${lib.getExe pkgs.weston} --shell=kiosk -c ${greeterIni}"
-    );
+    # Run the SDDM greeter on X11 (user sessions Plasma and Niri stay Wayland).
+    # Avoids both the KWin-in-SDDM DRM master handoff bug and Weston 16 kiosk
+    # pointer/cursor breakage on NVIDIA RTX 5070 Ti.
+    wayland.enable = false;
+    theme = "sddm-astronaut-theme";
+    extraPackages = [ sddmTheme ];
+    settings = {
+      General = {
+        GreeterEnvironment = "XCURSOR_THEME=Bibata-Modern-Ice,XCURSOR_SIZE=24";
+      };
+      Theme = {
+        CursorTheme = "Bibata-Modern-Ice";
+        CursorSize = 24;
+      };
+    };
   };
 
   services.desktopManager.plasma6.enable = true;
   services.displayManager.defaultSession = lib.mkForce "plasma";
 
-  # KDE Connect: phone integration and automatic port opening.
-  programs.kdeconnect.enable = true;
+  # KDE Connect disabled at startup (enable if phone integration is needed).
+  programs.kdeconnect.enable = false;
+
+  # Skip 16s wait-online boot delay when starting desktop session.
+  systemd.services.NetworkManager-wait-online.enable = false;
 
   services.xserver = {
     enable = true;
@@ -65,6 +110,9 @@
 
   environment.systemPackages = with pkgs; [
     kdePackages.xdg-desktop-portal-kde
+    klassy
+    bibata-cursors
+    sddmTheme
   ];
 
   xdg.portal = {
