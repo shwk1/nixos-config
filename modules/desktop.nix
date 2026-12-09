@@ -145,6 +145,8 @@ in
   };
 
   services.printing.enable = false;
+  # Plasma uses KWallet for org.freedesktop.secrets; avoid D-Bus duplicate conflict with gnome-keyring.
+  services.gnome.gnome-keyring.enable = lib.mkForce false;
   environment.plasma6.excludePackages = with pkgs.kdePackages; [
     discover
   ];
