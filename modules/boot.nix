@@ -181,8 +181,11 @@
       for raw in /var/crash/vmcore /var/crash/vmcore.[0-9]*; do
         [ -f "$raw" ] || continue
         case "$raw" in *.zst) continue ;; esac
-        echo "comprimiendo $raw ($(du -h "$raw" | cut -f1))"
-        if zstd -T0 -q --rm "$raw" -o "$raw.zst"; then
+        # One name per dump: a fixed vmcore.zst made zstd refuse the second
+        # crash ("already exists") and the rotation never had two dumps to keep.
+        dest="/var/crash/vmcore-$(date -r "$raw" +%Y%m%d-%H%M%S).zst"
+        echo "comprimiendo $raw ($(du -h "$raw" | cut -f1)) -> $dest"
+        if zstd -T0 -q --rm "$raw" -o "$dest"; then
           new=1
         else
           echo "zstd falló sobre $raw" >&2
