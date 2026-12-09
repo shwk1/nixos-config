@@ -141,12 +141,17 @@
         USB_ROOT="/run/media/shwki/NIX_BACKUPS"
         TARGET_DIR="$USB_ROOT/backups/$TIMESTAMP"
 
-        if [ -d "$USB_ROOT" ]; then
-          mkdir -p "$TARGET_DIR"
-          ${pkgs.rsync}/bin/rsync -av --delete /home/shwki/nixos-config/ "$TARGET_DIR/"
+        if [ ! -d "$USB_ROOT" ]; then
+          echo "USB Drive (NIX_BACKUPS) not found." >&2
+          exit 1
+        fi
+        # A failed copy (full drive, unplugged mid-run) must not report success.
+        if mkdir -p "$TARGET_DIR" \
+          && ${pkgs.rsync}/bin/rsync -av --delete /home/shwki/nixos-config/ "$TARGET_DIR/"; then
           echo "Backup created successfully at: $TARGET_DIR"
         else
-          echo "USB Drive (NIX_BACKUPS) not found."
+          echo "Backup FAILED: $TARGET_DIR is incomplete." >&2
+          exit 1
         fi
     '')
   ];
