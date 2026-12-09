@@ -144,7 +144,10 @@ in
     ELECTRON_OZONE_PLATFORM_HINT = "auto";
   };
 
-  services.printing.enable = true;
+  services.printing.enable = false;
+  environment.plasma6.excludePackages = with pkgs.kdePackages; [
+    discover
+  ];
   services.fstrim.enable = true;
   services.fwupd.enable = true;
   services.flatpak.enable = true;
