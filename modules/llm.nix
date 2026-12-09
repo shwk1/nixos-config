@@ -422,6 +422,13 @@ let
       fi
 
       # --- download ---------------------------------------------------------
+      # A file outside the table has no repo: without --url the URL would be
+      # "/<file>" and aria2c would fail as an "incomplete download" (exit 3).
+      if [ -z "$url_base" ] && [ "$url" = "/$archivo" ]; then
+        echo "llm-pull: $nombre no está en la tabla pinneada; hay que dar --url" >&2
+        exit 2
+      fi
+
       if [ -f "$destino" ]; then
         if verifica "$destino"; then
           echo "llm-pull: ya presente y verificado; no se baja ningún byte"
@@ -449,16 +456,16 @@ let
           # `--file-allocation=none`, so a network cut leaves a sparse file at
           # full size and resume fails forever. Rotate it; the bytes stay in
           # `.part.corrupto`.
-          echo "llm-pull: el .part tiene $tam_parte B y el pin espera $bytes_esperado B, pero no verifica: se rota a$rota y se baja de nuevo"
-          mv -f "$parte" "$rota" || falla_entorno "no se pudo rotar $parte a$rota"
+          echo "llm-pull: el .part tiene $tam_parte B y el pin espera $bytes_esperado B, pero no verifica: se rota a $rota y se baja de nuevo"
+          mv -f "$parte" "$rota" || falla_entorno "no se pudo rotar $parte a $rota"
           if [ -f "$parte.aria2" ]; then
-            mv -f "$parte.aria2" "$rota.aria2" || falla_entorno "no se pudo rotar $parte.aria2 a$rota.aria2"
+            mv -f "$parte.aria2" "$rota.aria2" || falla_entorno "no se pudo rotar $parte.aria2 a $rota.aria2"
           fi
         else
           echo "llm-pull: reanudando desde $parte ($tam_parte B ya presentes)"
         fi
       else
-        echo "llm-pull: bajando $archivo ($bytes_esperado B) de$url"
+        echo "llm-pull: bajando $archivo ($bytes_esperado B) de $url"
       fi
 
       if ! aria2c --continue=true --auto-file-renaming=false --allow-overwrite=true \
@@ -470,7 +477,7 @@ let
       fi
 
       if verifica "$parte"; then
-        mv -f "$parte" "$destino" || falla_entorno "no se pudo renombrar $parte a$destino"
+        mv -f "$parte" "$destino" || falla_entorno "no se pudo renombrar $parte a $destino"
         echo "llm-pull: hash verificado; renombrado a $destino"
         exit 0
       fi
