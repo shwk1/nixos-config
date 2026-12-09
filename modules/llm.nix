@@ -409,8 +409,10 @@ let
             exit 0
           fi
           tam_parte=$(stat -c %s "$parte") || falla_entorno "no se pudo leer $parte"
-          if [ "$tam_parte" -gt "$bytes_esperado" ]; then
-            echo "llm-pull: DISCREPANCIA: $parte tiene $tam_parte B y el pin espera $bytes_esperado B" >&2
+          # Full size but not verifying is corrupt, not incomplete: same rule
+          # as the download path, which rotates it (-ge there too).
+          if [ "$tam_parte" -ge "$bytes_esperado" ]; then
+            echo "llm-pull: DISCREPANCIA: $parte tiene $tam_parte B, el pin espera $bytes_esperado B y no verifica" >&2
             exit 1
           fi
           echo "llm-pull: el .part está incompleto: $parte tiene $tam_parte B de $bytes_esperado B" >&2
