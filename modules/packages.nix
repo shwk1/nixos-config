@@ -93,7 +93,6 @@
     })
 
     # --- Audio ---
-    easyeffects
     wireplumber
     nicotine-plus
 

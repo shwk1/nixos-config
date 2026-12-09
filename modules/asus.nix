@@ -51,23 +51,23 @@
         "$@" || { echo "aviso: falló: $*" >&2; fallos=$((fallos + 1)); }
       }
 
-      # Quiet
+      # Quiet (silencio en escritorio/batería, sin ahogar bajo picos)
       aplica rogctl profile set quiet
-      aplica rogctl fan set cpu "30:0,45:0,55:10,65:20,75:35,82:50,88:65,93:80"
-      aplica rogctl fan set gpu "30:0,45:0,55:10,65:20,75:35,80:50,85:65,87:80"
-      aplica rogctl fan set mid "30:0,45:15,55:25,65:35,75:50,82:65,87:75,92:85"
+      aplica rogctl fan set cpu "30:0,45:0,58:0,68:15,76:30,83:45,89:65,94:85"
+      aplica rogctl fan set gpu "30:0,45:0,55:0,65:15,74:30,80:50,84:70,87:85"
+      aplica rogctl fan set mid "30:0,45:0,58:0,68:15,76:30,83:45,89:60,94:80"
 
-      # Balanced
+      # Balanced (diario: sin efecto sierra hasta 68°C, firme bajo carga real)
       aplica rogctl profile set balanced
-      aplica rogctl fan set cpu "30:0,45:0,55:10,65:25,75:45,82:65,88:85,93:100"
-      aplica rogctl fan set gpu "30:0,45:0,55:0,65:25,75:50,80:70,85:85,87:100"
-      aplica rogctl fan set mid "30:0,45:0,55:15,65:25,72:45,80:65,85:80,90:95"
+      aplica rogctl fan set cpu "30:0,45:0,58:5,68:20,76:40,83:60,89:80,94:100"
+      aplica rogctl fan set gpu "30:0,45:0,55:0,64:20,72:40,79:65,84:85,87:100"
+      aplica rogctl fan set mid "30:0,45:0,58:5,68:18,76:35,83:55,89:75,94:95"
 
-      # Performance
+      # Performance (gaming/LLM: menos ruido agudo en 60-75°C, flujo máximo 80°C+)
       aplica rogctl profile set performance
-      aplica rogctl fan set cpu "30:0,45:20,55:30,65:45,75:60,83:75,90:90,95:100"
-      aplica rogctl fan set gpu "30:0,45:20,55:30,65:45,75:60,80:75,85:90,87:100"
-      aplica rogctl fan set mid "30:0,45:25,55:35,65:50,75:65,83:80,90:90,95:100"
+      aplica rogctl fan set cpu "30:0,45:10,58:20,68:35,76:52,83:72,89:88,94:100"
+      aplica rogctl fan set gpu "30:0,45:10,55:15,64:30,72:50,79:72,84:90,87:100"
+      aplica rogctl fan set mid "30:0,45:10,58:18,68:30,76:48,83:68,89:85,94:100"
 
       # Boot into Balanced.
       aplica rogctl profile set balanced

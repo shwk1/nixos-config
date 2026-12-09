@@ -20,6 +20,22 @@
         "default.clock.max-quantum" = 1024;
       };
     };
+    # Evita saltos de volumen/chasquidos al despertar el DAC USB (HyperX) o parlantes tras silencio.
+    wireplumber.extraConfig."51-disable-suspension" = {
+      "monitor.alsa.rules" = [
+        {
+          matches = [
+            { "node.name" = "~alsa_input.*"; }
+            { "node.name" = "~alsa_output.*"; }
+          ];
+          actions = {
+            update-props = {
+              "session.suspend-timeout-seconds" = 0;
+            };
+          };
+        }
+      ];
+    };
   };
 
   # --- Graphics ---

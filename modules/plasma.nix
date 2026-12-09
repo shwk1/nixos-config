@@ -248,6 +248,7 @@
       "dolphinrc"."General"."ShowFullPath" = false;
       "dolphinrc"."General"."ShowToolTips" = true;
       "dolphinrc"."IconsMode"."PreviewSize" = 64;
+      "baloofilerc"."Basic Settings"."Indexing-Enabled" = false;
     };
   };
 
