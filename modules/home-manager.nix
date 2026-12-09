@@ -66,11 +66,14 @@
           fi
           mkdir -p "$(dirname "$stamp")"
           msg=$(tr '\n' ' ' < /var/crash/ATTENTION)
-          notify-send -u critical -a "vmcore" "Cuelgue capturado" "$msg" || true
+          # libnotify is not installed anywhere else, and a failed send must not
+          # write the stamp: that would swallow the warning for good.
+          ${pkgs.libnotify}/bin/notify-send -u critical -a "vmcore" "Cuelgue capturado" "$msg" || exit 1
           printf '%s' "$mtime" > "$stamp"
         ''}";
       };
-      Install.WantedBy = [ "default.target" ];
+      # default.target is reached before the desktop's notification daemon.
+      Install.WantedBy = [ "graphical-session.target" ];
     };
 
 
