@@ -28,7 +28,7 @@ let
         exec "$HOME/.npm-global/bin/dsh" "$@"
       else
         # No pin: a fixed version ages and boots an old DSH.
-        exec ${pkgs.nodejs_22}/bin/npx --yes @deepseek-ai/dsh@latest "$@"
+        exec ${pkgs.nodejs_22}/bin/npx --yes @deepseek-ai/dsh@0.2.2-rc.5 "$@"
       fi
     '';
   };
