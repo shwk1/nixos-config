@@ -1,5 +1,22 @@
 { config, pkgs, lib, ... }:
 
+let
+  grubNeoWin98Theme = pkgs.runCommand "grub-neo-win98-theme" {
+    nativeBuildInputs = [
+      (pkgs.python3.withPackages (p: [ p.pillow ]))
+      pkgs.grub2
+    ];
+  } ''
+    mkdir -p "$out"
+    fontOtf="${pkgs.nerd-fonts.departure-mono}/share/fonts/opentype/NerdFonts/DepartureMono/DepartureMonoNerdFont-Regular.otf"
+    grub-mkfont -s 16 -o "$out/departure_16.pf2" "$fontOtf"
+    grub-mkfont -s 14 -o "$out/departure_14.pf2" "$fontOtf"
+    python3 ${./grub-neo-win98/build-theme.py} \
+      ${./wallpapers/win98-wallpaper.jpg} \
+      "$fontOtf" \
+      "$out"
+  '';
+in
 {
   boot.kernelParams = [
     # --- Video & Display ---
@@ -255,15 +272,9 @@
       efiSupport = true;
       useOSProber = false;
       configurationLimit = 10;
-      # Classic DOS/BIOS text boot menu (replaces MilkGrub).
-      theme = lib.mkForce null;
+      # Custom Neo-Win98 GRUB2 theme (1920x1200, floating Win98 dialog over wallpaper).
+      theme = lib.mkForce grubNeoWin98Theme;
       splashImage = lib.mkForce null;
-      extraConfig = ''
-        set menu_color_normal=light-gray/black
-        set menu_color_highlight=white/blue
-        set color_normal=light-gray/black
-        set color_highlight=white/blue
-      '';
       gfxmodeEfi = "1920x1200";
       memtest86.enable = true;
     };

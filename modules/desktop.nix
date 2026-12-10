@@ -28,6 +28,7 @@ in
     extraPackages = [
       sddmTheme
       pkgs.kdePackages.qtsvg
+      pkgs.kdePackages.qtvirtualkeyboard
     ];
     settings = {
       General = {

@@ -25,6 +25,9 @@
 
     polarity = "light";
 
+    # Keep Linux VT (boot & shutdown console) dark instead of Stylix's light base00=ffffff.
+    targets.console.enable = false;
+
     cursor = {
       package = pkgs.vanilla-dmz;
       name = "Vanilla-DMZ";
@@ -60,4 +63,24 @@
       };
     };
   };
+
+  # Classic MS-DOS / VGA black background + crisp light text for boot & shutdown console.
+  console.colors = [
+    "000000" # 0: Black (background)
+    "aa0000" # 1: Red
+    "00aa00" # 2: Green
+    "aa5500" # 3: Brown / Yellow
+    "0000aa" # 4: Blue
+    "aa00aa" # 5: Magenta
+    "00aaaa" # 6: Cyan
+    "e0e0e0" # 7: Crisp light gray / white (default text)
+    "555555" # 8: Bright black / dark gray
+    "ff5555" # 9: Bright red
+    "55ff55" # 10: Bright green
+    "ffff55" # 11: Bright yellow
+    "5555ff" # 12: Bright blue
+    "ff55ff" # 13: Bright magenta
+    "55ffff" # 14: Bright cyan
+    "ffffff" # 15: Pure white (bold text)
+  ];
 }

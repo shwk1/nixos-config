@@ -140,6 +140,185 @@ let
     inactiveForeground=212,208,200
   '';
 
+  # Neo-Win98 Dark color scheme (#2b2b2b charcoal chrome + #000080 navy titlebar).
+  win98DarkColorScheme = ''
+    [ColorEffects:Disabled]
+    Color=90,90,90
+    ColorAmount=0.5
+    ColorEffect=0
+    ContrastAmount=0.5
+    ContrastEffect=1
+    IntensityAmount=0
+    IntensityEffect=0
+
+    [ColorEffects:Inactive]
+    ChangeSelectionColor=true
+    Color=64,64,64
+    ColorAmount=0.025
+    ColorEffect=0
+    ContrastAmount=0.1
+    ContrastEffect=0
+    Enable=false
+    IntensityAmount=0
+    IntensityEffect=0
+
+    [Colors:Button]
+    BackgroundAlternate=68,68,68
+    BackgroundNormal=56,56,56
+    DecorationFocus=16,132,208
+    DecorationHover=16,132,208
+    ForegroundActive=255,255,255
+    ForegroundInactive=150,150,150
+    ForegroundLink=110,185,255
+    ForegroundNegative=255,110,110
+    ForegroundNeutral=230,195,90
+    ForegroundNormal=230,230,230
+    ForegroundPositive=110,215,120
+    ForegroundVisited=200,150,255
+
+    [Colors:Header]
+    BackgroundAlternate=50,50,50
+    BackgroundNormal=43,43,43
+    DecorationFocus=16,132,208
+    DecorationHover=16,132,208
+    ForegroundActive=255,255,255
+    ForegroundInactive=150,150,150
+    ForegroundLink=110,185,255
+    ForegroundNegative=255,110,110
+    ForegroundNeutral=230,195,90
+    ForegroundNormal=230,230,230
+    ForegroundPositive=110,215,120
+    ForegroundVisited=200,150,255
+
+    [Colors:Selection]
+    BackgroundAlternate=16,132,208
+    BackgroundNormal=0,0,128
+    DecorationFocus=16,132,208
+    DecorationHover=16,132,208
+    ForegroundActive=255,255,255
+    ForegroundInactive=210,210,210
+    ForegroundLink=255,255,128
+    ForegroundNegative=255,128,128
+    ForegroundNeutral=255,255,128
+    ForegroundNormal=255,255,255
+    ForegroundPositive=128,255,128
+    ForegroundVisited=255,192,255
+
+    [Colors:Tooltip]
+    BackgroundAlternate=56,56,44
+    BackgroundNormal=48,48,38
+    DecorationFocus=16,132,208
+    DecorationHover=16,132,208
+    ForegroundActive=255,255,225
+    ForegroundInactive=180,180,160
+    ForegroundLink=110,185,255
+    ForegroundNegative=255,110,110
+    ForegroundNeutral=230,195,90
+    ForegroundNormal=255,255,225
+    ForegroundPositive=110,215,120
+    ForegroundVisited=200,150,255
+
+    [Colors:View]
+    BackgroundAlternate=36,36,36
+    BackgroundNormal=28,28,28
+    DecorationFocus=16,132,208
+    DecorationHover=16,132,208
+    ForegroundActive=255,255,255
+    ForegroundInactive=145,145,145
+    ForegroundLink=110,185,255
+    ForegroundNegative=255,110,110
+    ForegroundNeutral=230,195,90
+    ForegroundNormal=235,235,235
+    ForegroundPositive=110,215,120
+    ForegroundVisited=200,150,255
+
+    [Colors:Window]
+    BackgroundAlternate=54,54,54
+    BackgroundNormal=43,43,43
+    DecorationFocus=16,132,208
+    DecorationHover=16,132,208
+    ForegroundActive=255,255,255
+    ForegroundInactive=150,150,150
+    ForegroundLink=110,185,255
+    ForegroundNegative=255,110,110
+    ForegroundNeutral=230,195,90
+    ForegroundNormal=230,230,230
+    ForegroundPositive=110,215,120
+    ForegroundVisited=200,150,255
+
+    [General]
+    ColorScheme=Win98Dark
+    Name=Win98 Dark
+    shadeSortColumn=true
+
+    [KDE]
+    contrast=4
+
+    [WM]
+    activeBackground=0,0,128
+    activeBlend=16,132,208
+    activeForeground=255,255,255
+    inactiveBackground=64,64,64
+    inactiveBlend=86,86,86
+    inactiveForeground=180,180,180
+  '';
+
+  mkLookAndFeelDefaults = colorScheme: ''
+    [kdeglobals][KDE]
+    widgetStyle=Fusion
+
+    [kdeglobals][General]
+    ColorScheme=${colorScheme}
+
+    [kdeglobals][Icons]
+    Theme=SE98
+
+    [plasmarc][Theme]
+    name=default
+
+    [kcminputrc][Mouse]
+    cursorTheme=Vanilla-DMZ
+
+    [kwinrc][org.kde.kdecoration2]
+    library=org.kde.klassy
+    theme=Klassy
+
+    [ksplashrc][KSplash]
+    Theme=None
+  '';
+
+  mkLookAndFeelMetadata = id: name: desc: builtins.toJSON {
+    KPackageStructure = "Plasma/LookAndFeel";
+    KPlugin = {
+      Id = id;
+      Name = name;
+      Description = desc;
+      License = "MIT";
+      Authors = [ { Name = "shwki"; } ];
+    };
+  };
+
+  # Bundle each Look-and-Feel inside its own store dir so KPackage 6 doesn't reject
+  # per-file Home Manager symlinks as path traversal.
+  neoWin98LookAndFeel = pkgs.runCommand "neo-win98-lookandfeel" {} ''
+    light="$out/share/plasma/look-and-feel/org.nixos.neowin98.light"
+    dark="$out/share/plasma/look-and-feel/org.nixos.neowin98.dark"
+    mkdir -p "$light/contents" "$dark/contents"
+
+    install -Dm644 ${pkgs.writeText "neowin98-light-metadata.json" (mkLookAndFeelMetadata "org.nixos.neowin98.light" "Neo-Win98 Light" "Neo-Win98 classic silver-gray global theme")} "$light/metadata.json"
+    install -Dm644 ${pkgs.writeText "neowin98-light-defaults" (mkLookAndFeelDefaults "Win98Classic")} "$light/contents/defaults"
+
+    install -Dm644 ${pkgs.writeText "neowin98-dark-metadata.json" (mkLookAndFeelMetadata "org.nixos.neowin98.dark" "Neo-Win98 Dark" "Neo-Win98 dark charcoal global theme")} "$dark/metadata.json"
+    install -Dm644 ${pkgs.writeText "neowin98-dark-defaults" (mkLookAndFeelDefaults "Win98Dark")} "$dark/contents/defaults"
+  '';
+
+  neoWin98StartMenu = pkgs.runCommand "neo-win98-startmenu" {} ''
+    dst="$out/share/plasma/plasmoids/org.nixos.neowin98.startmenu"
+    mkdir -p "$dst/contents/ui"
+    install -Dm644 ${./plasma-startmenu-win98/metadata.json} "$dst/metadata.json"
+    install -Dm644 ${./plasma-startmenu-win98/contents/ui/main.qml} "$dst/contents/ui/main.qml"
+  '';
+
   # Windows 98 Classic QuickCSS for Vesktop / Vencord.
   win98VesktopCss = ''
     /* Windows 98 Classic theme for Vesktop */
@@ -323,8 +502,17 @@ in
     };
   };
 
-  # Install Win98 Classic color scheme for Plasma.
+  # Install Win98 Classic & Neo-Win98 Dark color schemes, SE98 icons, Look-and-Feel packages & Start Menu plasmoid.
   xdg.dataFile."color-schemes/Win98Classic.colors".text = win98ColorScheme;
+  xdg.dataFile."color-schemes/Win98Dark.colors".text = win98DarkColorScheme;
+  xdg.dataFile."icons/SE98".source = "${se98Icons}/share/icons/SE98";
+
+  xdg.dataFile."plasma/look-and-feel/org.nixos.neowin98.light".source =
+    "${neoWin98LookAndFeel}/share/plasma/look-and-feel/org.nixos.neowin98.light";
+  xdg.dataFile."plasma/look-and-feel/org.nixos.neowin98.dark".source =
+    "${neoWin98LookAndFeel}/share/plasma/look-and-feel/org.nixos.neowin98.dark";
+  xdg.dataFile."plasma/plasmoids/org.nixos.neowin98.startmenu".source =
+    "${neoWin98StartMenu}/share/plasma/plasmoids/org.nixos.neowin98.startmenu";
 
   # Declarative Win98 CSS for Vesktop.
   xdg.configFile."vesktop/settings/quickCss.css".text = win98VesktopCss;
