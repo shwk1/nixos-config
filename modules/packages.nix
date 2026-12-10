@@ -81,6 +81,7 @@
       '';
     }) # Kenku FM: forced --disable-gpu.
     inputs.antigravity.packages.${pkgs.stdenv.hostPlatform.system}.google-antigravity
+    inputs.antigravity.packages.${pkgs.stdenv.hostPlatform.system}.google-antigravity-cli
     inputs.antigravity.packages.${pkgs.stdenv.hostPlatform.system}.google-antigravity-ide
     # --- Gaming ---
     (prismlauncher.override {

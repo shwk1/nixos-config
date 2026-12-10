@@ -1,74 +1,18 @@
 { config, pkgs, lib, ... }:
 
 let
-  # SDDM Astronaut themed to match Rosé Pine + smoked glass wallpaper.
-  sddmTheme =
-    (pkgs.sddm-astronaut.override {
-      embeddedTheme = "astronaut";
-      themeConfig = {
-        ScreenWidth = "1920";
-        ScreenHeight = "1200";
-        Font = "Plus Jakarta Sans";
-        FontSize = "13";
-        RoundCorners = "14";
-        HourFormat = "HH:mm";
-        DateFormat = "dddd d MMMM";
-
-        Background = "Backgrounds/subahibi-piano-standing.png";
-        CropBackground = "true";
-        DimBackground = "0.22";
-        DimBackgroundColor = "#191724";
-
-        # Right-side frosted panel leaves the piano/character unobstructed on the left.
-        FormPosition = "right";
-        HaveFormBackground = "true";
-        PartialBlur = "true";
-        BlurMax = "48";
-        Blur = "1.5";
-
-        HeaderTextColor = "#e0def4";
-        DateTextColor = "#e0def4";
-        TimeTextColor = "#e0def4";
-
-        FormBackgroundColor = "#191724";
-        BackgroundColor = "#191724";
-
-        LoginFieldBackgroundColor = "#1f1d2e";
-        PasswordFieldBackgroundColor = "#1f1d2e";
-        LoginFieldTextColor = "#e0def4";
-        PasswordFieldTextColor = "#e0def4";
-        UserIconColor = "#ebbcba";
-        PasswordIconColor = "#ebbcba";
-        PlaceholderTextColor = "#908caa";
-        WarningColor = "#eb6f92";
-
-        LoginButtonTextColor = "#191724";
-        LoginButtonBackgroundColor = "#ebbcba";
-        SystemButtonsIconsColor = "#e0def4";
-        SessionButtonTextColor = "#e0def4";
-        VirtualKeyboardButtonTextColor = "#e0def4";
-
-        DropdownTextColor = "#e0def4";
-        DropdownSelectedBackgroundColor = "#26233a";
-        DropdownBackgroundColor = "#191724";
-
-        HighlightTextColor = "#191724";
-        HighlightBackgroundColor = "#ebbcba";
-        HighlightBorderColor = "#ebbcba";
-
-        HoverUserIconColor = "#c4a7e7";
-        HoverPasswordIconColor = "#c4a7e7";
-        HoverSystemButtonsIconsColor = "#ebbcba";
-        HoverSessionButtonTextColor = "#ebbcba";
-        HoverVirtualKeyboardButtonTextColor = "#ebbcba";
-      };
-    }).overrideAttrs (old: {
-      installPhase = (old.installPhase or "") + ''
-        chmod u+w $out/share/sddm/themes/sddm-astronaut-theme/Backgrounds
-        install -Dm644 ${./wallpapers/subahibi-piano-standing.png} \
-          $out/share/sddm/themes/sddm-astronaut-theme/Backgrounds/subahibi-piano-standing.png
-      '';
-    });
+  # Custom Qt6 SDDM theme matching Neo-Win98: floating beveled dialog, retro banner,
+  # classic bottom taskbar with session Start menu & clock, full-screen wallpaper.
+  sddmTheme = pkgs.runCommand "sddm-neo-win98-theme" { } ''
+    themeDir=$out/share/sddm/themes/neo-win98
+    mkdir -p "$themeDir"
+    install -Dm644 ${./sddm-neo-win98/metadata.desktop} "$themeDir/metadata.desktop"
+    install -Dm644 ${./sddm-neo-win98/theme.conf} "$themeDir/theme.conf"
+    install -Dm644 ${./sddm-neo-win98/Main.qml} "$themeDir/Main.qml"
+    install -Dm644 ${./wallpapers/win98-wallpaper.jpg} "$themeDir/win98-wallpaper.jpg"
+    install -Dm644 ${pkgs.nixos-icons}/share/icons/hicolor/scalable/apps/nix-snowflake.svg "$themeDir/nix-snowflake.svg"
+    install -Dm644 ${pkgs.nixos-icons}/share/icons/hicolor/scalable/apps/nix-snowflake-white.svg "$themeDir/nix-snowflake-white.svg"
+  '';
 in
 {
   # ============================================================================
@@ -80,14 +24,17 @@ in
     # Avoids both the KWin-in-SDDM DRM master handoff bug and Weston 16 kiosk
     # pointer/cursor breakage on NVIDIA RTX 5070 Ti.
     wayland.enable = false;
-    theme = "sddm-astronaut-theme";
-    extraPackages = [ sddmTheme ];
+    theme = "neo-win98";
+    extraPackages = [
+      sddmTheme
+      pkgs.kdePackages.qtsvg
+    ];
     settings = {
       General = {
-        GreeterEnvironment = "XCURSOR_THEME=Bibata-Modern-Ice,XCURSOR_SIZE=24";
+        GreeterEnvironment = "XCURSOR_THEME=Vanilla-DMZ,XCURSOR_SIZE=24";
       };
       Theme = {
-        CursorTheme = "Bibata-Modern-Ice";
+        CursorTheme = "Vanilla-DMZ";
         CursorSize = 24;
       };
     };
@@ -111,6 +58,7 @@ in
   environment.systemPackages = with pkgs; [
     kdePackages.xdg-desktop-portal-kde
     klassy
+    vanilla-dmz
     bibata-cursors
     sddmTheme
   ];

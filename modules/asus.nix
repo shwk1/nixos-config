@@ -34,7 +34,8 @@
     description = "Apply custom G614PR fan curves via rogctl";
     after = [ "rog-g614d.service" ];
     wants = [ "rog-g614d.service" ];
-    wantedBy = [ "multi-user.target" ];
+    partOf = [ "rog-g614d.service" ];
+    wantedBy = [ "rog-g614d.service" "multi-user.target" ];
     path = [ config.services.rog-g614.package pkgs.coreutils ];
     serviceConfig = {
       Type = "oneshot";
@@ -45,17 +46,19 @@
         [ -S /run/rog-g614d.sock ] && break
         sleep 1
       done
+      # Esperar a que el daemon termine de abrir el socket tras un reinicio.
+      sleep 1
 
       fallos=0
       aplica() {
         "$@" || { echo "aviso: falló: $*" >&2; fallos=$((fallos + 1)); }
       }
 
-      # Quiet (silencio en escritorio/batería, sin ahogar bajo picos)
+      # Quiet (silencio real en escritorio ~60-68°C, sin ahogar bajo picos)
       aplica rogctl profile set quiet
-      aplica rogctl fan set cpu "30:0,45:0,58:0,68:15,76:30,83:45,89:65,94:85"
-      aplica rogctl fan set gpu "30:0,45:0,55:0,65:15,74:30,80:50,84:70,87:85"
-      aplica rogctl fan set mid "30:0,45:0,58:0,68:15,76:30,83:45,89:60,94:80"
+      aplica rogctl fan set cpu "30:0,45:0,62:0,70:10,77:25,84:45,90:65,95:85"
+      aplica rogctl fan set gpu "30:0,45:0,58:0,66:10,74:25,80:45,84:65,87:85"
+      aplica rogctl fan set mid "30:0,45:0,62:0,70:10,77:25,84:45,90:60,95:80"
 
       # Balanced (diario: sin efecto sierra hasta 68°C, firme bajo carga real)
       aplica rogctl profile set balanced

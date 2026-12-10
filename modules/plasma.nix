@@ -1,56 +1,71 @@
-{ pkgs, lib, inputs, ... }:
+{ config, pkgs, lib, inputs, ... }:
 
 {
   imports = [
     inputs.plasma-manager.homeModules.plasma-manager
   ];
 
-  # ============================================================================
-  # Plasmoid install and Panel Colorizer presets
-  # ============================================================================
-  # Direct link to the package folder (contains metadata.json).
-  xdg.dataFile."plasma/plasmoids/luisbocanegra.panel.colorizer".source =
-    "${inputs.plasma-panel-colorizer}/package";
-
-  # Dotless alias kept for upstream naming compatibility.
-  xdg.dataFile."plasma/plasmoids/luisbocanegra.panelcolorizer".source =
-    "${inputs.plasma-panel-colorizer}/package";
-
-  # Global config and presets for Panel Colorizer.
-  xdg.configFile."panel-colorizer/settings.json".source = ./config/settings.json;
-  xdg.configFile."panel-colorizer/presets/Main Setup/settings.json".source = ./config/presets/Main_Setup/settings.json;
-  xdg.configFile."panel-colorizer/presets/Main Setup/preview.png".source = ./config/presets/Main_Setup/preview.png;
-  xdg.configFile."panel-colorizer/presets/Main Blur/settings.json".source = ./config/presets/Main_Blur/settings.json;
-  xdg.configFile."panel-colorizer/presets/Main Blur/preview.png".source = ./config/presets/Main_Blur/preview.png;
+  # Stable wallpaper paths so Plasma doesn't lose them when /nix/store/*-source changes
+  xdg.dataFile."wallpapers/win98-wallpaper.jpg".source = ./wallpapers/win98-wallpaper.jpg;
+  xdg.dataFile."wallpapers/subahibi-piano-standing.png".source = ./wallpapers/subahibi-piano-standing.png;
 
   # ============================================================================
-  # KDE Plasma configuration
+  # KDE Plasma configuration (Windows 98 Classic — 100% declarative)
   # ============================================================================
   programs.plasma = {
     enable = true;
 
     workspace = {
-      theme = "breeze-dark";
-      iconTheme = "Papirus-Dark";
-      widgetStyle = "klassy";
+      theme = "default";
+      colorScheme = "Win98Classic";
+      iconTheme = "SE98";
+      widgetStyle = "Fusion";
       windowDecorations = {
         library = "org.kde.klassy";
         theme = "Klassy";
       };
-      wallpaper = ./wallpapers/subahibi-piano.png;
+      wallpaper = "${config.xdg.dataHome}/wallpapers/win98-wallpaper.jpg";
       splashScreen = {
         engine = "none";
         theme = "None";
       };
       cursor = {
-        theme = "Bibata-Modern-Ice";
+        theme = "Vanilla-DMZ";
         size = 24;
+      };
+    };
+
+    fonts = {
+      general = {
+        family = "Iosevka Aile";
+        pointSize = 10;
+      };
+      fixedWidth = {
+        family = "DepartureMono Nerd Font";
+        pointSize = 10;
+      };
+      small = {
+        family = "Iosevka Aile";
+        pointSize = 8;
+      };
+      toolbar = {
+        family = "Iosevka Aile";
+        pointSize = 10;
+      };
+      menu = {
+        family = "Iosevka Aile";
+        pointSize = 10;
+      };
+      windowTitle = {
+        family = "Iosevka Aile";
+        pointSize = 10;
+        weight = "bold";
       };
     };
 
     kscreenlocker = {
       appearance = {
-        wallpaper = ./wallpapers/subahibi-piano-standing.png;
+        wallpaper = "${config.xdg.dataHome}/wallpapers/subahibi-piano-standing.png";
         alwaysShowClock = true;
         showMediaControls = true;
       };
@@ -84,118 +99,72 @@
     };
 
     # ==========================================================================
-    # Two-panel layout (full-width macOS-style top bar + floating bottom dock)
+    # Classic Windows 98 bottom taskbar
     # ==========================================================================
     panels = [
-      # ------------------------------------------------------------------------
-      # 1. Top panel: slim full-width smoked-glass bar.
-      # ------------------------------------------------------------------------
       {
-        location = "top";
+        location = "bottom";
         alignment = "center";
-        height = 30;
+        height = 38;
         floating = false;
+        hiding = "none";
         lengthMode = "fill";
 
         widgets = [
-          # Style engine: hidden icon, full-width smoked-glass bar with 1px hairline.
+          # Classic Start Menu (NixOS snowflake icon)
           {
-            name = "luisbocanegra.panel.colorizer";
+            name = "org.kde.plasma.kicker";
             config.General = {
-              isEnabled = true;
-              hideWidget = true;
-              globalSettings = builtins.readFile ./config/topbar-global.json;
-            };
-          }
-
-          # Left island: Nix launcher + clean numeric virtual desktop indicator.
-          {
-            kickoff = {
-              sortAlphabetically = true;
               icon = "nix-snowflake";
+              useCustomButtonImage = true;
+              customButtonImage = "nix-snowflake";
+              alphaSort = true;
             };
           }
+
+          # Classic non-grouped task manager (Win98 window buttons, no pinned Dolphin)
           {
-            pager.general = {
-              showWindowOutlines = false;
-              showOnlyCurrentScreen = true;
-              displayedText = "desktopNumber";
+            name = "org.kde.plasma.taskmanager";
+            config.General = {
+              groupingStrategy = 0;
+              onlyGroupWhenFull = false;
+              showToolTips = true;
+              launchers = [
+                "applications:systemsettings.desktop"
+                "preferred://browser"
+              ];
             };
           }
 
-          # Left elastic spacer: centers the clock island.
-          "org.kde.plasma.panelspacer"
+          # System tray
+          {
+            systemTray = {
+              items = {
+                shown = [
+                  "org.kde.plasma.volume"
+                  "org.kde.plasma.networkmanagement"
+                  "org.kde.plasma.battery"
+                  "org.kde.plasma.bluetooth"
+                  "org.kde.plasma.mediacontroller"
+                ];
+                hidden = [
+                  "org.kde.merkuro.contact.applet"
+                ];
+              };
+            };
+          }
 
-          # Center island: bold 24h clock (date on click via calendar popup).
+          # Classic 24h clock
           {
             digitalClock = {
               calendar.firstDayOfWeek = "monday";
               time.format = "24h";
               date.enable = false;
               font = {
-                family = "Plus Jakarta Sans";
-                weight = 600;
-                size = 11;
+                family = "Iosevka Aile";
+                weight = 400;
+                size = 10;
               };
-            };
-          }
-
-          # Right elastic spacer: pushes right island to the right edge.
-          "org.kde.plasma.panelspacer"
-
-          # Right island: compact system tray + quick lock/logout/power button.
-          {
-            systemTray = {
-              items = {
-                shown = [
-                  "org.kde.plasma.mediacontroller"
-                  "org.kde.plasma.volume"
-                  "org.kde.plasma.networkmanagement"
-                  "org.kde.plasma.battery"
-                  "org.kde.plasma.bluetooth"
-                ];
-              };
-            };
-          }
-          "org.kde.plasma.lock_logout"
-        ];
-      }
-
-      # ------------------------------------------------------------------------
-      # 2. Bottom panel: compact floating centered smoked-glass dock.
-      # ------------------------------------------------------------------------
-      {
-        location = "bottom";
-        alignment = "center";
-        height = 46;
-        floating = true;
-        hiding = "dodgewindows";
-        lengthMode = "fit";
-
-        widgets = [
-          {
-            name = "luisbocanegra.panel.colorizer";
-            config.General = {
-              isEnabled = true;
-              hideWidget = true;
-              globalSettings = builtins.readFile ./config/dock-global.json;
-            };
-          }
-
-          # Dock-style task bar.
-          {
-            iconTasks = {
-              appearance.showTooltips = true;
-              behavior = {
-                grouping.method = "byProgramName";
-                middleClickAction = "close";
-              };
-              launchers = [
-                "applications:kitty.desktop"
-                "applications:zen-beta.desktop"
-                "applications:org.kde.dolphin.desktop"
-                "applications:steam.desktop"
-              ];
             };
           }
         ];
@@ -203,52 +172,64 @@
     ];
 
     # ==========================================================================
-    # KWin, Klassy, KRunner & notifications
+    # KWin, Klassy (sharp Win98 borders), Dolphin & window rules
     # ==========================================================================
     configFile = {
       "kdeglobals"."KDE"."SingleClick" = false;
-      "kdeglobals"."KDE"."AnimationDurationFactor" = 0.5;
+      "kdeglobals"."KDE"."AnimationDurationFactor" = 0;
       "ksmserverrc"."General"."loginMode" = "emptySession";
       "kwinrc"."Compositing"."LatencyPolicy" = "Low";
       "kwinrc"."Windows"."Placement" = "Centered";
-      "kwinrc"."Tiling"."padding" = 8;
+      "kwinrc"."Tiling"."padding" = 0;
 
-      # Native KWin frosted blur + smooth desktop slide (Force Blur stays removed).
-      "kwinrc"."Plugins"."blurEnabled" = true;
-      "kwinrc"."Plugins"."slideEnabled" = true;
+      # Disable blur & animations for authentic crisp Win98 feel.
+      "kwinrc"."Plugins"."blurEnabled" = false;
+      "kwinrc"."Plugins"."slideEnabled" = false;
       "kwinrc"."Plugins"."wobblywindowsEnabled" = false;
       "kwinrc"."Plugins"."diminactiveEnabled" = false;
-      "kwinrc"."Effect-blur"."BlurStrength" = 10;
-      "kwinrc"."Effect-blur"."NoiseStrength" = 2;
 
-      # Klassy window decorations: minimalist circular buttons, subtle 1px border & translucent titlebar.
-      "klassyrc"."Windeco"."CornerRadius" = 10;
-      "klassyrc"."Windeco"."DrawTitleBarSeparator" = false;
-      "klassyrc"."Windeco"."ButtonShape" = "ShapeSmallCircle";
-      "klassyrc"."Windeco"."ButtonSpacingLeft" = 6;
-      "klassyrc"."Windeco"."ButtonSpacingRight" = 6;
-      "klassyrc"."Windeco"."TitlebarTopMargin" = 4;
-      "klassyrc"."Windeco"."TitlebarBottomMargin" = 4;
-      "klassyrc"."Windeco"."ActiveTitlebarOpacity" = 92;
-      "klassyrc"."Windeco"."InactiveTitlebarOpacity" = 86;
-      "klassyrc"."Windeco"."OpaqueTitleBar" = false;
-      "klassyrc"."Windeco"."ThinWindowOutlineStyleActive" = "WindowOutlineAccentColor";
-      "klassyrc"."Windeco"."ThinWindowOutlineStyleInactive" = "WindowOutlineTranslucentContrast";
-      "klassyrc"."Windeco"."ThinWindowOutlineThickness" = 1.0;
-      "klassyrc"."Windeco"."ShadowStrength" = 50;
-      "klassyrc"."Windeco"."ShadowSize" = "ShadowMedium";
+      # Klassy window decorations: sharp 0px corners, opaque navy titlebar, no shadow.
+      "klassyrc"."Windeco"."CornerRadius" = 0;
+      "klassyrc"."Windeco"."DrawTitleBarSeparator" = true;
+      "klassyrc"."Windeco"."ButtonShape" = "ShapeFullHeightRectangle";
+      "klassyrc"."Windeco"."ButtonSpacingLeft" = 2;
+      "klassyrc"."Windeco"."ButtonSpacingRight" = 2;
+      "klassyrc"."Windeco"."TitlebarTopMargin" = 2;
+      "klassyrc"."Windeco"."TitlebarBottomMargin" = 2;
+      "klassyrc"."Windeco"."ActiveTitlebarOpacity" = 100;
+      "klassyrc"."Windeco"."InactiveTitlebarOpacity" = 100;
+      "klassyrc"."Windeco"."OpaqueTitleBar" = true;
+      "klassyrc"."Windeco"."ShadowStrength" = 0;
 
-      # KRunner centered (Spotlight-style), clean notifications & minimal Dolphin.
-      "krunnerrc"."General"."FreeFloating" = true;
-      "krunnerrc"."General"."historyBehavior" = "ImmediateCompletion";
-      "plasmanotifyrc"."Notifications"."PopupPosition" = "TopRight";
-      "plasmanotifyrc"."Notifications"."PopupTimeout" = 5000;
-      "dolphinrc"."MainWindow"."MenuBar" = "Disabled";
+      # Classic Dolphin Explorer layout + Win98 colors.
+      "dolphinrc"."UiSettings"."ColorScheme" = "Win98Classic";
+      "dolphinrc"."MainWindow"."MenuBar" = "Enabled";
       "dolphinrc"."General"."RememberOpenedTabs" = false;
-      "dolphinrc"."General"."ShowFullPath" = false;
+      "dolphinrc"."General"."ShowFullPath" = true;
       "dolphinrc"."General"."ShowToolTips" = true;
-      "dolphinrc"."IconsMode"."PreviewSize" = 64;
+      "dolphinrc"."IconsMode"."PreviewSize" = 48;
       "baloofilerc"."Basic Settings"."Indexing-Enabled" = false;
+
+      # KWin rules: keep Cúpula Central borderless, force Win98 titlebar on Steam & Kenku FM.
+      "kwinrulesrc"."1"."Description" = "Cúpula Central sin bordes";
+      "kwinrulesrc"."1"."decorationpolicy" = "none";
+      "kwinrulesrc"."1"."decorationpolicyrule" = 2;
+      "kwinrulesrc"."1"."wmclass" = "cupula-central";
+      "kwinrulesrc"."1"."wmclassmatch" = 1;
+
+      "kwinrulesrc"."win98-steam"."Description" = "Win98 Classic borders for Steam";
+      "kwinrulesrc"."win98-steam"."noborder" = false;
+      "kwinrulesrc"."win98-steam"."noborderrule" = 2;
+      "kwinrulesrc"."win98-steam"."wmclass" = "steam";
+      "kwinrulesrc"."win98-steam"."wmclassmatch" = 2;
+
+      "kwinrulesrc"."win98-kenku"."Description" = "Win98 Classic borders for Kenku FM";
+      "kwinrulesrc"."win98-kenku"."noborder" = false;
+      "kwinrulesrc"."win98-kenku"."noborderrule" = 2;
+      "kwinrulesrc"."win98-kenku"."wmclass" = "kenku";
+      "kwinrulesrc"."win98-kenku"."wmclassmatch" = 2;
+
+      "kwinrulesrc"."General"."Order" = "1,win98-steam,win98-kenku";
     };
   };
 

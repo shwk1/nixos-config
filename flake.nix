@@ -58,6 +58,14 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Hermes Agent (CLI + Desktop app).
+    # Keeps its own nixpkgs lock so uv2nix/pnpm-deps and runtime tools stay on
+    # the upstream-tested channel.
+    hermes-agent = {
+      url = "github:NousResearch/hermes-agent";
+      inputs.home-manager.follows = "home-manager";
+    };
+
     # Custom ROG Strix G16 (G614PR) daemon, CLI and ratatui TUI.
     rog-g614 = {
       url = "path:/home/shwki/Documents/rog-strix-g16-control";

@@ -255,7 +255,15 @@
       efiSupport = true;
       useOSProber = false;
       configurationLimit = 10;
-      theme = lib.mkForce ../MilkGrub;
+      # Classic DOS/BIOS text boot menu (replaces MilkGrub).
+      theme = lib.mkForce null;
+      splashImage = lib.mkForce null;
+      extraConfig = ''
+        set menu_color_normal=light-gray/black
+        set menu_color_highlight=white/blue
+        set color_normal=light-gray/black
+        set color_highlight=white/blue
+      '';
       gfxmodeEfi = "1920x1200";
       memtest86.enable = true;
     };
