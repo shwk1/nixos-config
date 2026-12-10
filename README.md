@@ -4,7 +4,11 @@
 ![ASUS ROG](https://img.shields.io/badge/ASUS_ROG-G614PR-0057D8?style=for-the-badge&logo=asus&logoColor=white)
 ![KDE Plasma 6](https://img.shields.io/badge/KDE_Plasma_6-Wayland-1D99F3?style=for-the-badge&logo=kde&logoColor=white)
 
-Configuración declarativa de **NixOS** (Flakes + Home Manager) para mi **ASUS ROG Strix G16 (`G614PR`)**.
+Configuración declarativa de **NixOS** (Flakes + Home Manager) para mi **ASUS ROG Strix G16 (`G614PR`)** con estética **Neo-Win98**.
+
+## 🖼️ Preview
+
+![SDDM Neo-Win98 Login](assets/sddm-neo-win98.jpg)
 
 ## 🛠️ Stack Actual
 
@@ -13,8 +17,9 @@ Configuración declarativa de **NixOS** (Flakes + Home Manager) para mi **ASUS R
 | **OS / Kernel** | NixOS Unstable (`linuxPackages_latest`) |
 | **Bootloader** | GRUB + tema `MilkGrub` |
 | **Host** | ASUS ROG Strix G16 (`G614PR` · AMD + NVIDIA) |
+| **Login (SDDM)** | Tema Qt6 a medida [`neo-win98`](modules/sddm-neo-win98) |
 | **Escritorio** | KDE Plasma 6 (Wayland · `plasma-manager`) |
-| **Tema** | Stylix + `plasma-panel-colorizer` |
+| **Tema** | **Neo-Win98** — Stylix · Klassy · Iconos `SE98` · `Iosevka Aile` + `DepartureMono Nerd Font` |
 | **Terminal** | Kitty |
 | **Shell** | Zsh + Starship |
 | **Navegador** | Zen Browser |
@@ -42,9 +47,12 @@ Configuración declarativa de **NixOS** (Flakes + Home Manager) para mi **ASUS R
 │   ├── nvidia.nix             # Driver NVIDIA y ajustes gráficos
 │   ├── packages.nix           # Paquetes de sistema y desarrollo
 │   ├── plasma.nix             # Configuración declarativa de KDE Plasma 6
+│   ├── plasma-win98.nix       # Estética Neo-Win98 (iconos SE98, GTK, cursor, Vesktop)
+│   ├── sddm-neo-win98/        # Tema Qt6 personalizado de login SDDM Neo-Win98
 │   ├── searxng.nix            # Instancia local de SearXNG + Redis
-│   ├── theme.nix              # Stylix y paleta de colores
-│   └── zen.nix                # Perfil y extensiones de Zen Browser
+│   ├── theme.nix              # Stylix, paleta clásica y fuentes
+│   └── zen.nix                # Perfil, estilos Neo-Win98 y extensiones de Zen Browser
+├── assets/                    # Capturas de pantalla para el README
 ├── MilkGrub/                  # Tema de GRUB
 └── docs/                      # Runbooks operativos y políticas
 ```

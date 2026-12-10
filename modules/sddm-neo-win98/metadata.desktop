@@ -1,0 +1,17 @@
+[SddmGreeterTheme]
+Name=Neo-Win98
+Description=Classic Windows 98 floating login dialog with NixOS Neo-Win98 aesthetic (Qt6)
+Author=shwki
+Copyright=(c) 2026 shwki
+License=MIT
+Type=sddm-theme
+Version=1.0
+Website=
+Screenshot=
+MainScript=Main.qml
+ConfigFile=theme.conf
+TranslationsDirectory=
+Email=
+Theme-Id=neo-win98
+Theme-API=2.0
+QtVersion=6

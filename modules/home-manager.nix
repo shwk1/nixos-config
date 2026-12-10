@@ -8,6 +8,7 @@
     pavucontrol
     jetbrains-mono
     nerd-fonts.jetbrains-mono
+    nerd-fonts.departure-mono
     font-awesome
     noto-fonts-color-emoji
     fira-code
@@ -18,7 +19,9 @@
   # ============================================================================
   home-manager.users.shwki = { config, pkgs, lib, ... }: {
     imports = [
+      inputs.hermes-agent.homeManagerModules.default
       ./plasma.nix
+      ./plasma-win98.nix
       ./niri-home.nix
       ./zen.nix
     ];
@@ -27,7 +30,6 @@
       [
         eza
         bibata-cursors
-        papirus-nord
         nordzy-icon-theme
         nordzy-cursor-theme
         kdePackages.qtstyleplugin-kvantum
@@ -77,27 +79,45 @@
     };
 
 
-    # --- Terminal (smoked glass, My Rice) ---
+    # --- Terminal (Windows 98 MS-DOS Prompt — authentic 16-color VGA palette) ---
     programs.kitty = {
       enable = true;
       settings = {
-        foreground = "#ffffff";
-        background_blur = 20;
-        dynamic_background_opacity = "yes";
+        background_blur = 0;
+        dynamic_background_opacity = "no";
         confirm_os_window_close = 0;
-        font_family = "JetBrains Mono Nerd Font";
-        cursor_shape = "beam";
+        font_family = "DepartureMono Nerd Font";
+        cursor_shape = "block";
         cursor_blink_interval = "0.5";
-        window_padding_width = 10;
-        # hide_window_decorations stays unset (default `no`): with `yes` kitty
-        # forces client-side decoration mode and the window ends up frameless,
-        # so it can only be closed with `exit`.
+        window_padding_width = 6;
+        # hide_window_decorations stays unset (default `no`): keeps the Klassy Win98 titlebar.
       };
-      # stylix appends its base16 include after `settings`, so the base16
-      # background wins there; re-assert a darker smoked Rosé Pine base so the
-      # glass reads deep and clean over bright wallpaper areas.
+      # Override Stylix light base16 so Kitty renders as an authentic Win98 MS-DOS Prompt.
       extraConfig = lib.mkAfter ''
-        background #15131f
+        background #000000
+        foreground #c0c0c0
+        cursor #c0c0c0
+        cursor_text_color #000000
+        selection_background #c0c0c0
+        selection_foreground #000000
+
+        # Classic 16-color VGA / MS-DOS palette
+        color0  #000000
+        color1  #aa0000
+        color2  #00aa00
+        color3  #aa5500
+        color4  #0000aa
+        color5  #aa00aa
+        color6  #00aaaa
+        color7  #c0c0c0
+        color8  #555555
+        color9  #ff5555
+        color10 #55ff55
+        color11 #ffff55
+        color12 #5555ff
+        color13 #ff55ff
+        color14 #55ffff
+        color15 #ffffff
       '';
     };
 
@@ -129,10 +149,12 @@
       "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
 
       "logo": {
-        "type": "kitty",
-        "source": "${./assets/fastfetch.png}",
-        "width": 28,
-        "height": 14,
+        "type": "small",
+        "source": "nixos",
+        "color": {
+          "1": "bright_blue",
+          "2": "bright_cyan"
+        },
         "padding": {
           "top": 1,
           "left": 1,
@@ -140,7 +162,7 @@
         }
       },
       "display": {
-        "separator": " 󰄾 ",
+        "separator": " : ",
         "color": {
           "separator": "bright_black"
         }
@@ -150,54 +172,54 @@
         {
           "type": "title",
           "color": {
-            "user": "magenta",
+            "user": "bright_white",
             "at": "bright_black",
-            "host": "red"
+            "host": "bright_cyan"
           }
         },
         {
           "type": "separator",
-          "string": "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          "string": "================================================"
         },
 
-        { "type": "os", "key": "󰣇 OS         ", "keyColor": "magenta" },
-        { "type": "host", "key": "󰌢 Host       ", "keyColor": "magenta" },
-        { "type": "kernel", "key": " Kernel     ", "keyColor": "magenta" },
-        { "type": "uptime", "key": "󰅐 Uptime     ", "keyColor": "magenta" },
-        { "type": "packages", "key": "󰏖 Packages   ", "keyColor": "magenta" },
+        { "type": "os", "key": "OS        ", "keyColor": "bright_cyan" },
+        { "type": "host", "key": "Host      ", "keyColor": "bright_cyan" },
+        { "type": "kernel", "key": "Kernel    ", "keyColor": "bright_cyan" },
+        { "type": "uptime", "key": "Uptime    ", "keyColor": "bright_cyan" },
+        { "type": "packages", "key": "Packages  ", "keyColor": "bright_cyan" },
 
         {
           "type": "separator",
-          "string": "────────────────────────────────────────────────"
+          "string": "------------------------------------------------"
         },
 
-        { "type": "de", "key": "󰧨 Desktop    ", "keyColor": "cyan" },
-        { "type": "wm", "key": "󰖯 WM         ", "keyColor": "cyan" },
-        { "type": "terminal", "key": " Terminal   ", "keyColor": "cyan" },
-        { "type": "shell", "key": " Shell      ", "keyColor": "cyan" },
-        { "type": "display", "key": "󰍹 Display    ", "keyColor": "cyan" },
+        { "type": "de", "key": "Desktop   ", "keyColor": "bright_yellow" },
+        { "type": "wm", "key": "WM        ", "keyColor": "bright_yellow" },
+        { "type": "terminal", "key": "Terminal  ", "keyColor": "bright_yellow" },
+        { "type": "shell", "key": "Shell     ", "keyColor": "bright_yellow" },
+        { "type": "display", "key": "Display   ", "keyColor": "bright_yellow" },
 
         {
           "type": "separator",
-          "string": "────────────────────────────────────────────────"
+          "string": "------------------------------------------------"
         },
 
-        { "type": "cpu", "key": "󰍛 CPU        ", "keyColor": "red", "temp": true },
-        { "type": "gpu", "key": "󰢮 GPU        ", "keyColor": "red", "temp": true },
-        { "type": "memory", "key": "󰑭 Memory     ", "keyColor": "red", "format": "{used} / {total} ({percentage})" },
-        { "type": "swap", "key": "󰓡 Swap       ", "keyColor": "red", "format": "{used} / {total} ({percentage})" },
-        { "type": "disk", "key": " Disk (/)   ", "keyColor": "red", "folders": ["/"] },
-        { "type": "disk", "key": " Data       ", "keyColor": "red", "folders": ["/mnt/data"] },
-        { "type": "battery", "key": "󰁹 Battery    ", "keyColor": "red" },
+        { "type": "cpu", "key": "CPU       ", "keyColor": "bright_green", "temp": true },
+        { "type": "gpu", "key": "GPU       ", "keyColor": "bright_green", "temp": true },
+        { "type": "memory", "key": "Memory    ", "keyColor": "bright_green", "format": "{used} / {total} ({percentage})" },
+        { "type": "swap", "key": "Swap      ", "keyColor": "bright_green", "format": "{used} / {total} ({percentage})" },
+        { "type": "disk", "key": "Disk (/)  ", "keyColor": "bright_green", "folders": ["/"] },
+        { "type": "disk", "key": "Data      ", "keyColor": "bright_green", "folders": ["/mnt/data"] },
+        { "type": "battery", "key": "Battery   ", "keyColor": "bright_green" },
 
         {
           "type": "separator",
-          "string": "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          "string": "================================================"
         },
 
         {
           "type": "colors",
-          "symbol": "circle",
+          "symbol": "block",
           "paddingLeft": 2
         }
       ]
@@ -225,27 +247,27 @@
         add_newline = false;
         format = "$directory$git_branch$git_status$cmd_duration$character";
         directory = {
-          style = "bold #ebbcba";
+          style = "bold #ffffff";
           truncation_length = 3;
-          truncation_symbol = "…/";
+          truncation_symbol = ".../";
         };
         git_branch = {
-          symbol = " ";
-          style = "bold #c4a7e7";
+          symbol = "git:";
+          style = "bold #55ffff";
           format = "[$symbol$branch]($style) ";
         };
         git_status = {
-          style = "bold #f6c177";
+          style = "bold #ffff55";
           format = "([$all_status$ahead_behind]($style) )";
         };
         cmd_duration = {
           min_time = 2000;
-          style = "#908caa";
+          style = "#808080";
           format = "[$duration]($style) ";
         };
         character = {
-          success_symbol = "[❯](bold #9ccfd8)";
-          error_symbol = "[❯](bold #eb6f92)";
+          success_symbol = "[>](bold #55ff55) ";
+          error_symbol = "[>](bold #ff5555) ";
         };
       };
     };
@@ -291,8 +313,8 @@
         horizontal = false;
         table_columns = 3;
         font_size = lib.mkForce 24;
-        background_alpha = lib.mkForce 0.5;
-        round_corners = 10;
+        background_alpha = lib.mkForce 0.85;
+        round_corners = 0;
 
         # GPU
         gpu_stats = true;
@@ -330,6 +352,12 @@
           email = "131273340+shwk1@users.noreply.github.com";
         };
       };
+    };
+
+    # --- Hermes Agent ---
+    programs.hermes-agent = {
+      enable = true;
+      desktop.enable = true;
     };
 
     # --- Config fixes ---
