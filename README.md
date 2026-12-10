@@ -15,11 +15,11 @@ Configuración declarativa de **NixOS** (Flakes + Home Manager) para mi **ASUS R
 | Categoría | Componente |
 |-----------|------------|
 | **OS / Kernel** | NixOS Unstable (`linuxPackages_latest`) |
-| **Bootloader** | GRUB + tema `MilkGrub` |
+| **Bootloader** | GRUB + tema a medida [`grub-neo-win98`](modules/grub-neo-win98) |
 | **Host** | ASUS ROG Strix G16 (`G614PR` · AMD + NVIDIA) |
-| **Login (SDDM)** | Tema Qt6 a medida [`neo-win98`](modules/sddm-neo-win98) |
-| **Escritorio** | KDE Plasma 6 (Wayland · `plasma-manager`) |
-| **Tema** | **Neo-Win98** — Stylix · Klassy · Iconos `SE98` · `Iosevka Aile` + `DepartureMono Nerd Font` |
+| **Login (SDDM)** | Tema Qt6 a medida [`neo-win98`](modules/sddm-neo-win98) (teclado virtual bajo demanda) |
+| **Escritorio** | KDE Plasma 6 (Wayland · `plasma-manager` · Start Menu [`neo-win98`](modules/plasma-startmenu-win98)) |
+| **Tema** | **Neo-Win98 (Light & Dark)** — Stylix · Klassy · Iconos `SE98` · `Iosevka Aile` + `DepartureMono Nerd Font` |
 | **Terminal** | Kitty |
 | **Shell** | Zsh + Starship |
 | **Navegador** | Zen Browser |
@@ -41,19 +41,20 @@ Configuración declarativa de **NixOS** (Flakes + Home Manager) para mi **ASUS R
 │   ├── desktop.nix            # KDE Plasma 6, PipeWire y servicios de sesión
 │   ├── dsh.nix                # Servicios DSH
 │   ├── games.nix              # Steam, GameMode y ajustes de gaming
+│   ├── grub-neo-win98/        # Generador del tema GRUB Neo-Win98 (1920x1200)
 │   ├── hardware.nix           # Ajustes de hardware, audio y energía
 │   ├── home-manager.nix       # Configuración de usuario (Kitty, Zsh, Git, Plasma, Zen)
 │   ├── llm.nix                # Servidor LLM local bajo demanda (sandboxed)
 │   ├── nvidia.nix             # Driver NVIDIA y ajustes gráficos
 │   ├── packages.nix           # Paquetes de sistema y desarrollo
 │   ├── plasma.nix             # Configuración declarativa de KDE Plasma 6
-│   ├── plasma-win98.nix       # Estética Neo-Win98 (iconos SE98, GTK, cursor, Vesktop)
+│   ├── plasma-startmenu-win98/# Plasmoid Qt6 Start Menu Neo-Win98 (franja NixOS 98 + búsqueda)
+│   ├── plasma-win98.nix       # Estética Neo-Win98 Light & Dark (SE98, Look-and-Feel, GTK, Vesktop)
 │   ├── sddm-neo-win98/        # Tema Qt6 personalizado de login SDDM Neo-Win98
 │   ├── searxng.nix            # Instancia local de SearXNG + Redis
-│   ├── theme.nix              # Stylix, paleta clásica y fuentes
+│   ├── theme.nix              # Stylix, paleta clásica, consola VT oscura y fuentes
 │   └── zen.nix                # Perfil, estilos Neo-Win98 y extensiones de Zen Browser
 ├── assets/                    # Capturas de pantalla para el README
-├── MilkGrub/                  # Tema de GRUB
 └── docs/                      # Runbooks operativos y políticas
 ```
 

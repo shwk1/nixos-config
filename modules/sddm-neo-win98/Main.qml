@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
+import QtQuick.VirtualKeyboard
 
 Rectangle {
     id: root
@@ -17,7 +18,23 @@ Rectangle {
     property bool loggingIn: false
     property bool sessionMenuOpen: false
     property bool showHelpTip: false
+    property bool virtualKeyboardOpen: false
     property date currentTime: new Date()
+
+    function toggleVirtualKeyboard(targetInput) {
+        if (targetInput)
+            targetInput.forceActiveFocus();
+        virtualKeyboardOpen = !virtualKeyboardOpen;
+        if (virtualKeyboardOpen)
+            Qt.inputMethod.show();
+        else
+            Qt.inputMethod.hide();
+    }
+
+    function hideVirtualKeyboard() {
+        virtualKeyboardOpen = false;
+        Qt.inputMethod.hide();
+    }
 
     function currentSessionName() {
         if (!sessionModel || sessionModel.rowCount() === 0)
@@ -228,7 +245,7 @@ Rectangle {
         anchors.right: parent.right
         anchors.rightMargin: Math.max(48, Math.round(root.width * 0.055))
         anchors.verticalCenter: parent.verticalCenter
-        anchors.verticalCenterOffset: -20
+        anchors.verticalCenterOffset: keyboardDock.visible ? -Math.min(180, Math.round(keyboardDock.height * 0.45)) : -20
 
         // Subtle crisp retro drop shadow
         Rectangle {
@@ -444,6 +461,13 @@ Rectangle {
                                 KeyNavigation.tab: passwordInput
                                 Keys.onReturnPressed: passwordInput.forceActiveFocus()
                                 Keys.onEnterPressed: passwordInput.forceActiveFocus()
+                                Keys.onEscapePressed: root.hideVirtualKeyboard()
+
+                                TapHandler {
+                                    acceptedButtons: Qt.LeftButton
+                                    gesturePolicy: TapHandler.ReleaseWithinBounds
+                                    onDoubleTapped: root.toggleVirtualKeyboard(userInput)
+                                }
                             }
                         }
 
@@ -500,6 +524,13 @@ Rectangle {
                                 KeyNavigation.tab: userInput
                                 Keys.onReturnPressed: root.submitLogin()
                                 Keys.onEnterPressed: root.submitLogin()
+                                Keys.onEscapePressed: root.hideVirtualKeyboard()
+
+                                TapHandler {
+                                    acceptedButtons: Qt.LeftButton
+                                    gesturePolicy: TapHandler.ReleaseWithinBounds
+                                    onDoubleTapped: root.toggleVirtualKeyboard(passwordInput)
+                                }
                             }
                         }
                     }
@@ -512,7 +543,7 @@ Rectangle {
                                 return root.statusText;
                             if (keyboard && keyboard.capsLock)
                                 return "CAPS LOCK is on.";
-                            return "Enter: Log on | Bottom-left: Switch session";
+                            return "Enter: Log on | Double-click input: Virtual keyboard | Bottom-left: Session";
                         }
                         font.family: root.uiFont
                         font.pointSize: root.uiFontSize - 1
@@ -647,6 +678,80 @@ Rectangle {
                             passwordInput.forceActiveFocus();
                         }
                     }
+                }
+            }
+        }
+    }
+
+    // Embedded on-demand Qt Virtual Keyboard (hidden at startup; double-click an input box to toggle).
+    // Instantiating InputPanel directly in the scene prevents qtvirtualkeyboard from spawning a desktop popup.
+    Rectangle {
+        id: keyboardDock
+        visible: root.virtualKeyboardOpen && inputPanel.active
+        width: Math.min(root.width - 32, 920)
+        height: keyboardDockCol.implicitHeight + 8
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: taskbar.top
+        anchors.bottomMargin: 4
+        color: "#c0c0c0"
+        z: 30
+
+        Rectangle { anchors.top: parent.top; anchors.left: parent.left; anchors.right: parent.right; height: 1; color: "#dfdfdf" }
+        Rectangle { anchors.top: parent.top; anchors.left: parent.left; anchors.bottom: parent.bottom; width: 1; color: "#dfdfdf" }
+        Rectangle { anchors.bottom: parent.bottom; anchors.left: parent.left; anchors.right: parent.right; height: 1; color: "#000000" }
+        Rectangle { anchors.top: parent.top; anchors.right: parent.right; anchors.bottom: parent.bottom; width: 1; color: "#000000" }
+        Rectangle { anchors.top: parent.top; anchors.left: parent.left; anchors.right: parent.right; anchors.margins: 1; height: 1; color: "#ffffff" }
+        Rectangle { anchors.top: parent.top; anchors.left: parent.left; anchors.bottom: parent.bottom; anchors.margins: 1; width: 1; color: "#ffffff" }
+        Rectangle { anchors.bottom: parent.bottom; anchors.left: parent.left; anchors.right: parent.right; anchors.margins: 1; height: 1; color: "#808080" }
+        Rectangle { anchors.top: parent.top; anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.margins: 1; width: 1; color: "#808080" }
+
+        ColumnLayout {
+            id: keyboardDockCol
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.margins: 4
+            spacing: 2
+
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 22
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0.0; color: "#000080" }
+                    GradientStop { position: 1.0; color: "#1084d0" }
+                }
+
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: 6
+                    anchors.rightMargin: 3
+                    spacing: 6
+
+                    Text {
+                        text: "On-Screen Keyboard"
+                        font.family: root.uiFont
+                        font.pointSize: root.uiFontSize - 1
+                        font.bold: true
+                        color: "#ffffff"
+                        Layout.fillWidth: true
+                    }
+
+                    Win98Button {
+                        text: "x"
+                        implicitWidth: 18
+                        implicitHeight: 16
+                        onClicked: root.hideVirtualKeyboard()
+                    }
+                }
+            }
+
+            InputPanel {
+                id: inputPanel
+                Layout.fillWidth: true
+                onActiveChanged: {
+                    if (!active)
+                        root.virtualKeyboardOpen = false;
                 }
             }
         }

@@ -111,16 +111,8 @@
         lengthMode = "fill";
 
         widgets = [
-          # Classic Start Menu (NixOS snowflake icon)
-          {
-            name = "org.kde.plasma.kicker";
-            config.General = {
-              icon = "nix-snowflake";
-              useCustomButtonImage = true;
-              customButtonImage = "nix-snowflake";
-              alphaSort = true;
-            };
-          }
+          # Classic Neo-Win98 Start Menu (NixOS 98 vertical blue sidebar + snowflake button)
+          "org.nixos.neowin98.startmenu"
 
           # Classic non-grouped task manager (Win98 window buttons, no pinned Dolphin)
           {
@@ -177,6 +169,10 @@
     configFile = {
       "kdeglobals"."KDE"."SingleClick" = false;
       "kdeglobals"."KDE"."AnimationDurationFactor" = 0;
+      # Wire Plasma 6 Light/Dark toggle to Neo-Win98 Look-and-Feel packages so SE98/Klassy/Fusion stay intact.
+      "kdeglobals"."KDE"."LookAndFeelPackage" = "org.nixos.neowin98.light";
+      "kdeglobals"."KDE"."DefaultLightLookAndFeel" = "org.nixos.neowin98.light";
+      "kdeglobals"."KDE"."DefaultDarkLookAndFeel" = "org.nixos.neowin98.dark";
       "ksmserverrc"."General"."loginMode" = "emptySession";
       "kwinrc"."Compositing"."LatencyPolicy" = "Low";
       "kwinrc"."Windows"."Placement" = "Centered";
@@ -201,13 +197,14 @@
       "klassyrc"."Windeco"."OpaqueTitleBar" = true;
       "klassyrc"."Windeco"."ShadowStrength" = 0;
 
-      # Classic Dolphin Explorer layout + Win98 colors.
-      "dolphinrc"."UiSettings"."ColorScheme" = "Win98Classic";
+      # Classic Dolphin Explorer layout (follows active Light/Dark Neo-Win98 scheme).
       "dolphinrc"."MainWindow"."MenuBar" = "Enabled";
       "dolphinrc"."General"."RememberOpenedTabs" = false;
       "dolphinrc"."General"."ShowFullPath" = true;
       "dolphinrc"."General"."ShowToolTips" = true;
       "dolphinrc"."IconsMode"."PreviewSize" = 48;
+      # Clear per-app ColorScheme override so Dolphin always follows Light/Dark global theme.
+      "dolphinrc"."UiSettings"."ColorScheme" = "";
       "baloofilerc"."Basic Settings"."Indexing-Enabled" = false;
 
       # KWin rules: keep Cúpula Central borderless, force Win98 titlebar on Steam & Kenku FM.

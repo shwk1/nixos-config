@@ -1,0 +1,21 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "shwki"
+            }
+        ],
+        "Category": "Application Launchers",
+        "Description": "Classic Windows 98 Start Menu with NixOS 98 vertical sidebar",
+        "Icon": "nix-snowflake",
+        "Id": "org.nixos.neowin98.startmenu",
+        "License": "MIT",
+        "Name": "Neo-Win98 Start Menu",
+        "Version": "1.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-Provides": [
+        "org.kde.plasma.launchermenu"
+    ]
+}
