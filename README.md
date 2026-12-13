@@ -1,8 +1,8 @@
 # NixOS Config — ASUS ROG Strix G16 (`G614PR`)
 
-Configuración declarativa de **NixOS** (Flakes + Home Manager) para un portátil **ASUS ROG Strix G16 `G614PR`** (AMD + NVIDIA), construida alrededor de un tema propio de estética Windows 98 (**Neo-Win98**) aplicado de extremo a extremo en GRUB, SDDM, KDE Plasma 6 y el navegador.
+Mi configuración de NixOS (Flakes + Home Manager) para un portátil ASUS ROG Strix G16 `G614PR` (AMD + NVIDIA). Incluye un tema propio de estilo Windows 98 (Neo-Win98) aplicado a GRUB, SDDM, KDE Plasma 6 y el navegador.
 
-> **Nota:** está ajustada a mi hardware y usuario específicos; no está pensada para aplicarse tal cual en otra máquina, sino como referencia o para reutilizar módulos puntuales.
+> Está ajustada a mi hardware y usuario específicos; no está pensada para aplicarse tal cual en otra máquina, sino como referencia o para reutilizar módulos puntuales.
 
 ![Pantalla de login SDDM con el tema Neo-Win98](assets/sddm-neo-win98.jpg)
 
@@ -72,7 +72,7 @@ sudo nixos-rebuild switch --flake ~/nixos-config#nixos
 
 ## Ecosistema relacionado
 
-Este repositorio articula el resto de herramientas que construí para este mismo equipo:
+Otras herramientas que hice para este equipo:
 
 - [`rog-strix-g16-control`](https://github.com/shwk1/rog-strix-g16-control): daemon, CLI y TUI en Rust para perfiles, ventiladores, potencia y Aura RGB del `G614PR`.
 - [`Helm`](https://github.com/shwk1/Helm): cockpit de terminal (`ratatui`) para servicios de IA local, hardware y acciones de NixOS.
