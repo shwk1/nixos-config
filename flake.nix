@@ -72,6 +72,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Claude Desktop for Linux (official .deb repackaged with FHS + Cowork support).
+    claude-desktop = {
+      url = "git+https://github.com/aaddrick/claude-desktop-debian?rev=219aa62ad04635a6bfb8d93c1dc760ecf0a6baae";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
   };
 
   outputs = { self, nixpkgs, nixos-hardware, rust-overlay, home-manager, zen-browser, kenku-pkgs, ... }@inputs: {

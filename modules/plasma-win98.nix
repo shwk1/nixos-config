@@ -319,6 +319,22 @@ let
     install -Dm644 ${./plasma-startmenu-win98/contents/ui/main.qml} "$dst/contents/ui/main.qml"
   '';
 
+  neoWin98Clock = pkgs.runCommand "neo-win98-clock" {} ''
+    dst="$out/share/plasma/plasmoids/org.nixos.neowin98.clock"
+    mkdir -p "$dst/contents/ui"
+    install -Dm644 ${./plasma-clock-win98/metadata.json} "$dst/metadata.json"
+    install -Dm644 ${./plasma-clock-win98/contents/ui/main.qml} "$dst/contents/ui/main.qml"
+  '';
+
+  neoWin98Wallpaper = pkgs.runCommand "neo-win98-wallpaper" {} ''
+    dst="$out/share/plasma/wallpapers/org.nixos.neowin98.wallpaper"
+    mkdir -p "$dst/contents/ui" "$dst/contents/config"
+    install -Dm644 ${./plasma-wallpaper-win98/metadata.json} "$dst/metadata.json"
+    install -Dm644 ${./plasma-wallpaper-win98/contents/config/main.xml} "$dst/contents/config/main.xml"
+    install -Dm644 ${./plasma-wallpaper-win98/contents/ui/main.qml} "$dst/contents/ui/main.qml"
+    install -Dm644 ${./plasma-wallpaper-win98/contents/ui/config.qml} "$dst/contents/ui/config.qml"
+  '';
+
   # Windows 98 Classic QuickCSS for Vesktop / Vencord.
   win98VesktopCss = ''
     /* Windows 98 Classic theme for Vesktop */
@@ -513,6 +529,13 @@ in
     "${neoWin98LookAndFeel}/share/plasma/look-and-feel/org.nixos.neowin98.dark";
   xdg.dataFile."plasma/plasmoids/org.nixos.neowin98.startmenu".source =
     "${neoWin98StartMenu}/share/plasma/plasmoids/org.nixos.neowin98.startmenu";
+  xdg.dataFile."plasma/plasmoids/org.nixos.neowin98.clock".source =
+    "${neoWin98Clock}/share/plasma/plasmoids/org.nixos.neowin98.clock";
+  xdg.dataFile."plasma/wallpapers/org.nixos.neowin98.wallpaper".source =
+    "${neoWin98Wallpaper}/share/plasma/wallpapers/org.nixos.neowin98.wallpaper";
+
+  # Ensure ~/Pictures/Wallpapers exists with the default Neo-Win98 wallpaper while staying writable for user media.
+  home.file."Pictures/Wallpapers/win98-wallpaper.jpg".source = ./wallpapers/win98-wallpaper.jpg;
 
   # Declarative Win98 CSS for Vesktop.
   xdg.configFile."vesktop/settings/quickCss.css".text = win98VesktopCss;

@@ -32,8 +32,6 @@
         bibata-cursors
         nordzy-icon-theme
         nordzy-cursor-theme
-        kdePackages.qtstyleplugin-kvantum
-        libsForQt5.qtstyleplugin-kvantum
       ];
 
     home.sessionPath = [ "$HOME/.local/bin" "$HOME/.npm-global/bin" ];
@@ -126,6 +124,46 @@
       defaultApplications = {
         "x-scheme-handler/terminal" = [ "kitty.desktop" ];
         "text/x-shellscript" = [ "kitty.desktop" ];
+
+        # Archives (PeaZip)
+        "application/zip" = [ "peazip.desktop" ];
+        "application/x-7z-compressed" = [ "peazip.desktop" ];
+        "application/vnd.rar" = [ "peazip.desktop" ];
+        "application/x-rar" = [ "peazip.desktop" ];
+        "application/x-tar" = [ "peazip.desktop" ];
+        "application/gzip" = [ "peazip.desktop" ];
+        "application/x-bzip2" = [ "peazip.desktop" ];
+        "application/x-xz" = [ "peazip.desktop" ];
+        "application/zstd" = [ "peazip.desktop" ];
+        "application/x-compressed-tar" = [ "peazip.desktop" ];
+        "application/x-bzip2-compressed-tar" = [ "peazip.desktop" ];
+        "application/x-xz-compressed-tar" = [ "peazip.desktop" ];
+        "application/x-zstd-compressed-tar" = [ "peazip.desktop" ];
+
+        # Plain text & configs (NotepadNext; mkForce overrides zen-browser's setAsDefaultBrowser)
+        "text/plain" = lib.mkForce [ "NotepadNext.desktop" ];
+        "application/json" = lib.mkForce [ "NotepadNext.desktop" ];
+        "text/markdown" = [ "NotepadNext.desktop" ];
+        "text/x-log" = [ "NotepadNext.desktop" ];
+        "text/csv" = [ "NotepadNext.desktop" ];
+        "application/x-yaml" = [ "NotepadNext.desktop" ];
+        "application/toml" = [ "NotepadNext.desktop" ];
+        "application/xml" = [ "NotepadNext.desktop" ];
+
+        # PDF (Sioyek)
+        "application/pdf" = [ "sioyek.desktop" ];
+
+        # Images (qView)
+        "image/png" = [ "com.interversehq.qView.desktop" ];
+        "image/jpeg" = [ "com.interversehq.qView.desktop" ];
+        "image/webp" = [ "com.interversehq.qView.desktop" ];
+        "image/gif" = [ "com.interversehq.qView.desktop" ];
+        "image/bmp" = [ "com.interversehq.qView.desktop" ];
+        "image/tiff" = [ "com.interversehq.qView.desktop" ];
+        "image/avif" = [ "com.interversehq.qView.desktop" ];
+        "image/svg+xml" = [ "com.interversehq.qView.desktop" ];
+
+        # Video (Haruna)
         "video/mp4" = [ "org.kde.haruna.desktop" ];
         "video/x-matroska" = [ "org.kde.haruna.desktop" ];
         "video/webm" = [ "org.kde.haruna.desktop" ];
@@ -149,72 +187,68 @@
       "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
 
       "logo": {
-        "type": "small",
+        "type": "builtin",
         "source": "nixos",
         "color": {
-          "1": "bright_blue",
-          "2": "bright_cyan"
+          "1": "38;2;16;132;208",
+          "2": "38;2;0;168;168"
         },
         "padding": {
           "top": 1,
-          "left": 1,
-          "right": 3
+          "left": 2,
+          "right": 4
         }
       },
       "display": {
-        "separator": " : ",
+        "separator": " │ ",
         "color": {
-          "separator": "bright_black"
+          "separator": "38;2;128;128;128"
         }
       },
 
       "modules": [
         {
           "type": "title",
+          "format": "{user-name-colored}{at-symbol-colored}{host-name-colored}  \u001b[48;2;0;0;128;38;2;255;255;255;1m NixOS 98 \u001b[0m",
           "color": {
             "user": "bright_white",
-            "at": "bright_black",
-            "host": "bright_cyan"
+            "at": "38;2;128;128;128",
+            "host": "38;2;16;132;208"
           }
         },
         {
-          "type": "separator",
-          "string": "================================================"
+          "type": "custom",
+          "format": "\u001b[38;2;128;128;128m────────────────────────────────────────────────\u001b[0m"
         },
 
-        { "type": "os", "key": "OS        ", "keyColor": "bright_cyan" },
-        { "type": "host", "key": "Host      ", "keyColor": "bright_cyan" },
-        { "type": "kernel", "key": "Kernel    ", "keyColor": "bright_cyan" },
-        { "type": "uptime", "key": "Uptime    ", "keyColor": "bright_cyan" },
-        { "type": "packages", "key": "Packages  ", "keyColor": "bright_cyan" },
+        { "type": "os",       "key": "OS      ", "keyColor": "38;2;16;132;208" },
+        { "type": "host",     "key": "Host    ", "keyColor": "38;2;16;132;208" },
+        { "type": "kernel",   "key": "Kernel  ", "keyColor": "38;2;16;132;208" },
+        { "type": "uptime",   "key": "Uptime  ", "keyColor": "38;2;16;132;208" },
+        { "type": "packages", "key": "Packages", "keyColor": "38;2;16;132;208" },
+
+        "break",
+
+        { "type": "de",       "key": "Desktop ", "keyColor": "38;2;0;168;168" },
+        { "type": "wm",       "key": "WM      ", "keyColor": "38;2;0;168;168" },
+        { "type": "theme",    "key": "Theme   ", "keyColor": "38;2;0;168;168" },
+        { "type": "icons",    "key": "Icons   ", "keyColor": "38;2;0;168;168" },
+        { "type": "terminal", "key": "Terminal", "keyColor": "38;2;0;168;168" },
+        { "type": "shell",    "key": "Shell   ", "keyColor": "38;2;0;168;168" },
+        { "type": "display",  "key": "Display ", "keyColor": "38;2;0;168;168" },
+
+        "break",
+
+        { "type": "cpu",      "key": "CPU     ", "keyColor": "38;2;192;192;192", "temp": true },
+        { "type": "gpu",      "key": "GPU     ", "keyColor": "38;2;192;192;192", "temp": true },
+        { "type": "memory",   "key": "Memory  ", "keyColor": "38;2;192;192;192", "format": "{used} / {total} ({percentage})" },
+        { "type": "disk",     "key": "Disk Nix", "keyColor": "38;2;192;192;192", "folders": ["/nix"] },
+        { "type": "disk",     "key": "Data    ", "keyColor": "38;2;192;192;192", "folders": ["/mnt/data"] },
+        { "type": "battery",  "key": "Battery ", "keyColor": "38;2;192;192;192" },
 
         {
-          "type": "separator",
-          "string": "------------------------------------------------"
-        },
-
-        { "type": "de", "key": "Desktop   ", "keyColor": "bright_yellow" },
-        { "type": "wm", "key": "WM        ", "keyColor": "bright_yellow" },
-        { "type": "terminal", "key": "Terminal  ", "keyColor": "bright_yellow" },
-        { "type": "shell", "key": "Shell     ", "keyColor": "bright_yellow" },
-        { "type": "display", "key": "Display   ", "keyColor": "bright_yellow" },
-
-        {
-          "type": "separator",
-          "string": "------------------------------------------------"
-        },
-
-        { "type": "cpu", "key": "CPU       ", "keyColor": "bright_green", "temp": true },
-        { "type": "gpu", "key": "GPU       ", "keyColor": "bright_green", "temp": true },
-        { "type": "memory", "key": "Memory    ", "keyColor": "bright_green", "format": "{used} / {total} ({percentage})" },
-        { "type": "swap", "key": "Swap      ", "keyColor": "bright_green", "format": "{used} / {total} ({percentage})" },
-        { "type": "disk", "key": "Disk (/)  ", "keyColor": "bright_green", "folders": ["/"] },
-        { "type": "disk", "key": "Data      ", "keyColor": "bright_green", "folders": ["/mnt/data"] },
-        { "type": "battery", "key": "Battery   ", "keyColor": "bright_green" },
-
-        {
-          "type": "separator",
-          "string": "================================================"
+          "type": "custom",
+          "format": "\u001b[38;2;128;128;128m────────────────────────────────────────────────\u001b[0m"
         },
 
         {
@@ -354,7 +388,16 @@
       };
     };
 
+    programs.gh = {
+      enable = true;
+      gitCredentialHelper.enable = true;
+    };
+
     # --- Hermes Agent ---
+    # Upstream's flake stamps "0.0.0", which fails plugin gates (mcp-serve needs >=0.22.0).
+    # shortcut: pinned to the last tag the locked rev descends from; bump on flake update.
+    services.hermes-agent.package =
+      inputs.hermes-agent.packages.${pkgs.stdenv.hostPlatform.system}.default.override { version = "0.23.6"; };
     programs.hermes-agent = {
       enable = true;
       desktop.enable = true;
