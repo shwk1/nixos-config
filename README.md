@@ -1,82 +1,77 @@
-# ❄️ NixOS Config — ASUS ROG Strix G16 (`G614PR`)
+# NixOS Config — ASUS ROG Strix G16 (`G614PR`)
 
-![NixOS](https://img.shields.io/badge/NixOS-Unstable-27385D?style=for-the-badge&logo=nixos&logoColor=white)
-![ASUS ROG](https://img.shields.io/badge/ASUS_ROG-G614PR-0057D8?style=for-the-badge&logo=asus&logoColor=white)
-![KDE Plasma 6](https://img.shields.io/badge/KDE_Plasma_6-Wayland-1D99F3?style=for-the-badge&logo=kde&logoColor=white)
+Mi configuración de NixOS (Flakes + Home Manager) para un ASUS ROG Strix G16 `G614PR` con AMD y NVIDIA. Incluye un tema propio de estilo Windows 98 ("Neo-Win98") aplicado a GRUB, SDDM, Plasma y el navegador.
 
-Configuración declarativa de **NixOS** (Flakes + Home Manager) para mi **ASUS ROG Strix G16 (`G614PR`)** con estética **Neo-Win98**.
+Es una configuración personal: depende de mi hardware y de mi usuario, así que no está pensada para aplicarse tal cual en otro equipo. Si te sirve algo, lo más fácil es copiar módulos sueltos.
 
-## 🖼️ Preview
+![Pantalla de login SDDM con el tema Neo-Win98](assets/sddm-neo-win98.jpg)
 
-![SDDM Neo-Win98 Login](assets/sddm-neo-win98.jpg)
-
-## 🛠️ Stack Actual
+## Qué usa
 
 | Categoría | Componente |
-|-----------|------------|
-| **OS / Kernel** | NixOS Unstable (`linuxPackages_latest`) |
-| **Bootloader** | GRUB + tema a medida [`grub-neo-win98`](modules/grub-neo-win98) |
-| **Host** | ASUS ROG Strix G16 (`G614PR` · AMD + NVIDIA) |
-| **Login (SDDM)** | Tema Qt6 a medida [`neo-win98`](modules/sddm-neo-win98) (teclado virtual bajo demanda) |
-| **Escritorio** | KDE Plasma 6 (Wayland · `plasma-manager` · Start Menu [`neo-win98`](modules/plasma-startmenu-win98)) |
-| **Tema** | **Neo-Win98 (Light & Dark)** — Stylix · Klassy · Iconos `SE98` · `Iosevka Aile` + `DepartureMono Nerd Font` |
-| **Terminal** | Kitty |
-| **Shell** | Zsh + Starship |
-| **Navegador** | Zen Browser |
-| **Editores** | Neovim · VS Code · Antigravity IDE |
-| **Red / Servicios** | Tailscale · SearXNG (local) · `llm-server` (on-demand) · DSH · Ananicy-cpp |
-| **Gestión Nix** | `nh` (rebuild y limpieza automática) |
+| :--- | :--- |
+| Sistema | NixOS unstable con `linuxPackages_latest` |
+| Arranque | GRUB con tema propio ([`grub-neo-win98`](modules/grub-neo-win98)) |
+| Login | SDDM con tema Qt6 propio ([`sddm-neo-win98`](modules/sddm-neo-win98)) |
+| Escritorio | KDE Plasma 6 en Wayland, configurado con `plasma-manager`, y menú de inicio propio ([`plasma-startmenu-win98`](modules/plasma-startmenu-win98)) |
+| Tema | Neo-Win98 claro y oscuro: Stylix, Klassy, iconos SE98, Iosevka Aile y DepartureMono Nerd Font |
+| Terminal y shell | Kitty, Zsh y Starship |
+| Navegador | Zen Browser |
+| Editores | Neovim, VS Code, Antigravity IDE |
+| Servicios | Tailscale, SearXNG local, servidor LLM bajo demanda, DSH, Ananicy-cpp |
+| Mantenimiento | `nh` para rebuild y limpieza automática |
 
-## 📂 Estructura
+## Estructura
 
 ```text
-├── flake.nix                  # Inputs pinneados y salida nixosConfigurations.nixos
-├── hosts/
-│   └── rog-strix/
-│       ├── default.nix        # Red, firewall (tailscale0), usuario, nh, ananicy
-│       └── hardware-configuration.nix
+├── flake.nix                  # inputs y salida nixosConfigurations.nixos
+├── hosts/rog-strix/
+│   ├── default.nix            # red, firewall, usuario, nh, ananicy
+│   └── hardware-configuration.nix
 ├── modules/
-│   ├── asus.nix               # Soporte plataforma ASUS ROG
-│   ├── boot.nix               # GRUB, parámetros de kernel y linuxPackages_latest
-│   ├── desktop.nix            # KDE Plasma 6, PipeWire y servicios de sesión
-│   ├── dsh.nix                # Servicios DSH
-│   ├── games.nix              # Steam, GameMode y ajustes de gaming
-│   ├── grub-neo-win98/        # Generador del tema GRUB Neo-Win98 (1920x1200)
-│   ├── hardware.nix           # Ajustes de hardware, audio y energía
-│   ├── home-manager.nix       # Configuración de usuario (Kitty, Zsh, Git, Plasma, Zen)
-│   ├── llm.nix                # Servidor LLM local bajo demanda (sandboxed)
-│   ├── nvidia.nix             # Driver NVIDIA y ajustes gráficos
-│   ├── packages.nix           # Paquetes de sistema y desarrollo
-│   ├── plasma.nix             # Configuración declarativa de KDE Plasma 6
-│   ├── plasma-startmenu-win98/# Plasmoid Qt6 Start Menu Neo-Win98 (franja NixOS 98 + búsqueda)
-│   ├── plasma-win98.nix       # Estética Neo-Win98 Light & Dark (SE98, Look-and-Feel, GTK, Vesktop)
-│   ├── sddm-neo-win98/        # Tema Qt6 personalizado de login SDDM Neo-Win98
-│   ├── searxng.nix            # Instancia local de SearXNG + Redis
-│   ├── theme.nix              # Stylix, paleta clásica, consola VT oscura y fuentes
-│   └── zen.nix                # Perfil, estilos Neo-Win98 y extensiones de Zen Browser
-├── assets/                    # Capturas de pantalla para el README
-└── docs/                      # Runbooks operativos y políticas
+│   ├── asus.nix               # plataforma ASUS ROG
+│   ├── boot.nix               # GRUB, parámetros de kernel
+│   ├── desktop.nix            # Plasma 6, PipeWire, servicios de sesión
+│   ├── dsh.nix                # servicios DSH
+│   ├── games.nix              # Steam y GameMode
+│   ├── grub-neo-win98/        # tema de GRUB (1920x1200)
+│   ├── hardware.nix           # hardware, audio y energía
+│   ├── home-manager.nix       # configuración de usuario (Kitty, Zsh, Git, Plasma, Zen)
+│   ├── llm.nix                # servidor LLM local bajo demanda, aislado
+│   ├── nvidia.nix             # driver NVIDIA
+│   ├── packages.nix           # paquetes de sistema y desarrollo
+│   ├── plasma.nix             # configuración declarativa de Plasma 6
+│   ├── plasma-startmenu-win98/# plasmoid del menú de inicio
+│   ├── plasma-win98.nix       # tema Neo-Win98 (iconos, Look-and-Feel, GTK, Vesktop)
+│   ├── sddm-neo-win98/        # tema de login
+│   ├── searxng.nix            # SearXNG local + Redis
+│   ├── theme.nix              # Stylix, paleta, consola y fuentes
+│   └── zen.nix                # perfil y estilos de Zen Browser
+├── assets/                    # imágenes del README
+└── docs/                      # runbooks y políticas
 ```
 
-## 🚀 Uso y Rebuild
+## Aplicar cambios
 
 ```bash
-# Clonar en ~/nixos-config
-git clone https://github.com/shwk1/nixos-config.git ~/nixos-config
-
-# Aplicar cambios (con nh o nixos-rebuild)
 nh os switch
-# o:
+# o
 sudo nixos-rebuild switch --flake ~/nixos-config#nixos
 ```
 
-## 📚 Documentación
+## Documentación
 
-- [Runbook](docs/runbook.md) — rebuild, rollback, recuperación y workarounds activos.
-- [Issue tracker](docs/agents/issue-tracker.md) — dónde publican los tickets las skills.
-- [Respaldo del home](docs/backup.md) — restic, retención, restauración y alertas.
-- [Puertos y firewall](docs/network-ports.md) — quién escucha dónde y qué abre el firewall.
-- [Kernel y cuelgues](docs/kernel-policy.md) — rollback y captura de vmcore con kdump.
-- [Endurecimiento](docs/hardening.md) — sandbox del llm-server, `rp_filter` y decisiones negativas.
-- [Actualizaciones](docs/updates.md) — cadencia, inputs pinneados y firmware/BIOS.
-- [Cifrado del disco](docs/luks.md) — LUKS2 por reinstalación, qué se cifra y qué no.
+- [Runbook](docs/runbook.md): rebuild, rollback, recuperación y problemas conocidos.
+- [Respaldo del home](docs/backup.md): restic, retención y restauración.
+- [Puertos y firewall](docs/network-ports.md): qué escucha dónde y qué abre el firewall.
+- [Kernel y cuelgues](docs/kernel-policy.md): rollback y captura de vmcore con kdump.
+- [Endurecimiento](docs/hardening.md): aislamiento del servidor LLM, `rp_filter` y decisiones descartadas.
+- [Actualizaciones](docs/updates.md): cadencia, inputs fijados y firmware/BIOS.
+- [Cifrado del disco](docs/luks.md): LUKS2, qué se cifra y qué no.
+- [Issue tracker](docs/agents/issue-tracker.md): dónde publican tickets las skills de agentes.
+
+---
+
+## Licencia
+
+[MIT](LICENSE) © 2026 shwk1
