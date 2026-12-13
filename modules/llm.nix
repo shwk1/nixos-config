@@ -1,7 +1,8 @@
 # modules/llm.nix — local LLM feature (llama.cpp + CUDA)
 #
-# Weights live in /var/lib/llm/models, owned by the `llm` system user: outside
-# the Nix store (mutable, GC would collect it) and outside the 0700 home. Every
+# Weights live in /mnt/data/llm/models, owned by the `llm` system user: outside
+# the Nix store (mutable, GC would collect it), outside the 0700 home, and off
+# the system SSD (multi-GB downloads wore nvme1). Every
 # file is verified against a pinned sha256.
 #
 # `llm-pull` downloads and verifies; `llm-serve` is the single flag seam (also
@@ -19,7 +20,7 @@ let
   # ==========================================================================
 
   # Canonical path: outside home and outside the store.
-  llmDir = "/var/lib/llm";
+  llmDir = "/mnt/data/llm";
   modelsDir = "${llmDir}/models";
 
   # Published repositories. URLs use `resolve/main`, but the pinned sha256 is
@@ -982,6 +983,7 @@ in
 
       # No wantedBy: manual, on-demand service; it does NOT start at boot.
       after = [ "local-fs.target" "nvidia-persistenced.service" ];
+      unitConfig.RequiresMountsFor = [ llmDir ];
 
       startLimitIntervalSec = 600;
       startLimitBurst = 3;
@@ -1028,7 +1030,7 @@ in
         TimeoutStopSec = "30s";
 
         # Sandbox (ticket 09). The server only reads the weights under
-        # /var/lib/llm and listens on loopback; it writes nothing and needs no
+        # /mnt/data/llm and listens on loopback; it writes nothing and needs no
         # capability. ProtectHome keeps the user's home out of reach and the
         # rest is the minimum that the HTTP + CUDA path needs.
         ProtectHome = true;
@@ -1049,6 +1051,7 @@ in
 
     systemd.services."llm-pull@" = {
       description = "Descarga y verifica la variante %i de los pesos (llm-local)";
+      unitConfig.RequiresMountsFor = [ llmDir ];
       serviceConfig = {
         Type = "oneshot";
         User = "llm";

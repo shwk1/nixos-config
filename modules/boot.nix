@@ -12,7 +12,7 @@ let
     grub-mkfont -s 16 -o "$out/departure_16.pf2" "$fontOtf"
     grub-mkfont -s 14 -o "$out/departure_14.pf2" "$fontOtf"
     python3 ${./grub-neo-win98/build-theme.py} \
-      ${./wallpapers/win98-wallpaper.jpg} \
+      ${./wallpapers/grub-wallpaper.jpg} \
       "$fontOtf" \
       "$out"
   '';

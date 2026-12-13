@@ -51,41 +51,82 @@
   # Zen module from the community flake.
   imports = [ inputs.zen-browser.homeModules.default ];
 
-  # Apply the Stylix theme to Zen's default profile.
-  stylix.targets.zen-browser.profileNames = [ "default" ];
+  # Disable Stylix for Zen: the system Stylix palette is light Win98 (#ffffff/#c0c0c0),
+  # which injects white borders/chrome (--zen-themed-toolbar-bg, #sidebar-box, etc.).
+  stylix.targets.zen-browser.enable = false;
 
-  # Windows 98 Classic light chrome for Zen Browser (high-contrast black on silver-gray
-  # with sharp corners and navy selection; avoids breaking Zen's sidebar icon visibility).
-  programs.zen-browser.profiles.default.userChrome = lib.mkAfter ''
+  # Force dark preference for web pages and Zen internal chrome, and enable userChrome.css.
+  programs.zen-browser.profiles.default.settings = {
+    "toolkit.legacyUserProfileCustomizations.stylesheets" = true;
+    "zen.view.window.scheme" = 0; # 0 = Dark, 1 = Light, 2 = Auto
+    "ui.systemUsesDarkTheme" = 1;
+    "layout.css.prefers-color-scheme.content-override" = 0; # 0 = Dark
+    "browser.theme.content-theme" = 0;
+    "browser.theme.toolbar-theme" = 0;
+
+    # No session restore: Zen was the top idle writer on the system SSD
+    # (sessionstore every 15 s). Start on the home page, never resume after a
+    # crash, and write the in-memory session (closed-tab undo) every 10 min.
+    "browser.startup.page" = 1; # 1 = home page, 3 = restore previous session
+    "browser.sessionstore.resume_from_crash" = false;
+    "browser.sessionstore.interval" = 600000;
+  };
+
+  # Neo-Win98 Dark chrome for Zen Browser (#2b2b2b charcoal chrome, #1c1c1c sunken urlbar,
+  # #e6e6e6 high-contrast text/icons, sharp 0px corners, and #000080 navy active tab).
+  programs.zen-browser.profiles.default.userChrome = ''
     :root,
     #navigator-toolbox,
     #zen-sidebar-top-buttons,
     #nav-bar {
-      --zen-main-browser-background: #c0c0c0 !important;
-      --zen-main-browser-background-toolbar: #c0c0c0 !important;
+      --zen-main-browser-background: #2b2b2b !important;
+      --zen-main-browser-background-toolbar: #2b2b2b !important;
+      --zen-themed-toolbar-bg: #2b2b2b !important;
+      --zen-themed-toolbar-bg-transparent: #2b2b2b !important;
+      --toolbox-bgcolor-inactive: #242424 !important;
+      --zen-colors-primary: #2b2b2b !important;
+      --zen-colors-secondary: #242424 !important;
+      --zen-colors-tertiary: #1c1c1c !important;
+      --zen-colors-border: #3a3a3a !important;
       --zen-primary-color: #000080 !important;
-      --toolbox-textcolor: #000000 !important;
-      --lwt-toolbarbutton-icon-fill: #000000 !important;
-      --toolbarbutton-icon-fill: #000000 !important;
-      --toolbar-bgcolor: #c0c0c0 !important;
-      --toolbar-color: #000000 !important;
-      --toolbar-field-background-color: #ffffff !important;
-      --toolbar-field-color: #000000 !important;
-      --toolbar-field-border-color: #808080 !important;
-      --toolbar-field-focus-background-color: #ffffff !important;
-      --toolbar-field-focus-color: #000000 !important;
-      --toolbar-field-focus-border-color: #000080 !important;
+      --toolbox-textcolor: #e6e6e6 !important;
+      --lwt-toolbarbutton-icon-fill: #e6e6e6 !important;
+      --toolbarbutton-icon-fill: #e6e6e6 !important;
+      --toolbar-bgcolor: #2b2b2b !important;
+      --toolbar-color: #e6e6e6 !important;
+      --toolbar-field-background-color: #1c1c1c !important;
+      --toolbar-field-color: #e6e6e6 !important;
+      --toolbar-field-border-color: #161616 !important;
+      --toolbar-field-focus-background-color: #1c1c1c !important;
+      --toolbar-field-focus-color: #ffffff !important;
+      --toolbar-field-focus-border-color: #1084d0 !important;
       --zen-border-radius: 0px !important;
       --tab-border-radius: 0px !important;
       --toolbarbutton-border-radius: 0px !important;
     }
 
+    #main-window,
+    #zen-main-app-wrapper,
+    #navigator-toolbox,
+    #zen-tabbox-wrapper,
+    #zen-appcontent-wrapper,
+    #browser {
+      background-color: #2b2b2b !important;
+      background-image: none !important;
+    }
+
     #zen-sidebar-top-buttons .toolbarbutton-1,
     #nav-bar .toolbarbutton-1,
     toolbar .toolbarbutton-1 {
-      color: #000000 !important;
-      fill: #000000 !important;
+      color: #e6e6e6 !important;
+      fill: #e6e6e6 !important;
       border-radius: 0px !important;
+    }
+
+    #zen-sidebar-top-buttons .toolbarbutton-1:hover,
+    #nav-bar .toolbarbutton-1:hover,
+    toolbar .toolbarbutton-1:hover {
+      background-color: #383838 !important;
     }
 
     #zen-sidebar-top-buttons .toolbarbutton-1 > .toolbarbutton-icon,
@@ -93,24 +134,24 @@
     #nav-bar .toolbarbutton-1 > .toolbarbutton-icon,
     #nav-bar .toolbarbutton-1 > .toolbarbutton-badge-stack > .toolbarbutton-icon,
     toolbar .toolbarbutton-1:not([disabled]):is([open], [checked]) > :is(.toolbarbutton-icon, .toolbarbutton-text, .toolbarbutton-badge-stack) {
-      color: #000000 !important;
-      fill: #000000 !important;
+      color: #e6e6e6 !important;
+      fill: #e6e6e6 !important;
     }
 
     #zen-sidebar-top-buttons .toolbarbutton-1[disabled="true"],
     #nav-bar .toolbarbutton-1[disabled="true"] {
-      color: #808080 !important;
-      fill: #808080 !important;
-      opacity: 0.65 !important;
+      color: #888888 !important;
+      fill: #888888 !important;
+      opacity: 0.6 !important;
     }
 
     #urlbar-background {
-      background-color: #ffffff !important;
+      background-color: #1c1c1c !important;
       border-radius: 0px !important;
-      border-top: 2px solid #808080 !important;
-      border-left: 2px solid #808080 !important;
-      border-right: 2px solid #ffffff !important;
-      border-bottom: 2px solid #ffffff !important;
+      border-top: 2px solid #161616 !important;
+      border-left: 2px solid #161616 !important;
+      border-right: 2px solid #585858 !important;
+      border-bottom: 2px solid #585858 !important;
     }
 
     .tabbrowser-tab[selected="true"] .tab-background {
@@ -122,6 +163,11 @@
     .tabbrowser-tab[selected="true"] .tab-close-button {
       color: #ffffff !important;
       fill: #ffffff !important;
+    }
+
+    .tabbrowser-tab:not([selected="true"]):hover .tab-background {
+      background-color: #383838 !important;
+      border-radius: 0px !important;
     }
   '';
 }
