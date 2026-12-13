@@ -14,7 +14,7 @@
   # Avoid power-profile conflicts.
   services.power-profiles-daemon.enable = false;
 
-  services.rog-g614 = {
+  services.rogd = {
     enable = true;
     acProfile = "balanced";
     batteryProfile = "quiet";
@@ -30,13 +30,13 @@
   # Fan curves (quiet at idle, controlled under load) vía rogctl
   # ============================================================================
 
-  systemd.services.rog-g614-fan-curves = {
+  systemd.services.rogd-fan-curves = {
     description = "Apply custom G614PR fan curves via rogctl";
     after = [ "rogd.service" ];
     wants = [ "rogd.service" ];
     partOf = [ "rogd.service" ];
     wantedBy = [ "rogd.service" "multi-user.target" ];
-    path = [ config.services.rog-g614.package pkgs.coreutils ];
+    path = [ config.services.rogd.package pkgs.coreutils ];
     serviceConfig = {
       Type = "oneshot";
       RemainAfterExit = true;
