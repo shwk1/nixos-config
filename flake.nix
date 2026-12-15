@@ -66,10 +66,10 @@
       inputs.home-manager.follows = "home-manager";
     };
 
-    # Koudai: mobile <-> Linux companion (own project). Pinned to the v1.1.3
+    # Koudai: mobile <-> Linux companion (own project). Pinned to the v1.2.0
     # commit; bump is a deliberate edit of the rev (2026-12-15).
     koudai = {
-      url = "github:shwk1/koudai/78a079c083310afc057e674dc4ec3abb0e43b3f7";
+      url = "github:shwk1/koudai/fc2be34a7bb10ec209f512a5cd33121c6d7af3a3";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
