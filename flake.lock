@@ -271,11 +271,11 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1797140537,
-        "narHash": "sha256-wmuZN0/7iRvnrcsMKnPOPfXInQeW7vmyvVYlrFbf3oE=",
+        "lastModified": 1797179013,
+        "narHash": "sha256-tZVnrGmFA1PzRYJrQZlqzQ086sLn1eg9hz/4AZdslc8=",
         "owner": "NousResearch",
         "repo": "hermes-agent",
-        "rev": "791d1d68222edc0a035e2ee394c663c7ca88d64a",
+        "rev": "05862f9e4026d618495db4df3da047d9c23c54f2",
         "type": "github"
       },
       "original": {
@@ -545,15 +545,15 @@
         "type": "github"
       }
     },
-    "rog-g614": {
+    "rogd": {
       "inputs": {
         "nixpkgs": [
           "nixpkgs"
         ]
       },
       "locked": {
-        "lastModified": 1796942975,
-        "narHash": "sha256-UhmyE+8rUIJpb5l9MT0d/3OI4bPwuwXuAgrrc82lyA8=",
+        "lastModified": 1797298809,
+        "narHash": "sha256-OGj6iAypUh5eAbX6JA6ZXPKpQA1MLwoWovfMIoIWNYM=",
         "path": "/home/shwki/Documents/rog-strix-g16-control",
         "type": "path"
       },
@@ -574,7 +574,7 @@
         "nixpkgs": "nixpkgs_2",
         "plasma-manager": "plasma-manager",
         "plasma-panel-colorizer": "plasma-panel-colorizer",
-        "rog-g614": "rog-g614",
+        "rogd": "rogd",
         "rust-overlay": "rust-overlay",
         "stylix": "stylix",
         "zen-browser": "zen-browser"
@@ -587,11 +587,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797093872,
-        "narHash": "sha256-qGbmxE1eJOYSeCiJwKjpc6Szh4Fn/G4E13Gd55hGqew=",
+        "lastModified": 1797176844,
+        "narHash": "sha256-1UCh4V8vr2l/OrYeVgwVdDHORYG0XsY0PHi1rqJRqpg=",
         "owner": "oxalica",
         "repo": "rust-overlay",
-        "rev": "4e81a34ecf6f8bb19dd28a404b2682af0ae7f6f3",
+        "rev": "620b6d10bec8609fc1978eeab96076a56cbf8221",
         "type": "github"
       },
       "original": {
@@ -778,11 +778,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797052918,
-        "narHash": "sha256-SK2fx2oCU06hOWdTg7Ca9B/gmzIpXP3abBf7lgC4v+c=",
+        "lastModified": 1797154187,
+        "narHash": "sha256-BVqW90mJ2M/7y20ESBygzsmrlbCDmlXAe2D9tbREAAI=",
         "owner": "0xc000022070",
         "repo": "zen-browser-flake",
-        "rev": "fa23d4aa76b2badbc2b241078415016888a576af",
+        "rev": "93f08282261c237741f0e05127123e88e8c09443",
         "type": "github"
       },
       "original": {
