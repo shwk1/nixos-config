@@ -32,7 +32,8 @@
         bibata-cursors
         nordzy-icon-theme
         nordzy-cursor-theme
-      ];
+      ]
+      ++ [ inputs.koudai.packages.${pkgs.system}.default ];
 
     home.sessionPath = [ "$HOME/.local/bin" "$HOME/.npm-global/bin" ];
 
@@ -41,6 +42,26 @@
       MOZ_ENABLE_WAYLAND = "1";
       ELECTRON_OZONE_PLATFORM_HINT = "auto";
       TERMINAL = "kitty";
+    };
+
+    # --- Koudai ---
+    # Sustituye la unit a mano de ~/.config/systemd/user/koudai.service y el
+    # binario suelto de ~/.local/bin: ahora el paquete viene del input `koudai`.
+    # El primer switch moverá esa unit a *.backup (backupFileExtension).
+    systemd.user.services.koudai = {
+      Unit = {
+        Description = "Koudai — mobile <-> Linux companion server";
+        After = [ "network-online.target" "graphical-session.target" ];
+        Wants = [ "network-online.target" ];
+      };
+      Service = {
+        ExecStart = "${inputs.koudai.packages.${pkgs.system}.default}/bin/koudai";
+        Restart = "on-failure";
+        RestartSec = 3;
+        NoNewPrivileges = true;
+        PrivateTmp = true;
+      };
+      Install.WantedBy = [ "default.target" ];
     };
 
     # --- Aviso de vmcore ---

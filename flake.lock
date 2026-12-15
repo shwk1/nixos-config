@@ -327,6 +327,27 @@
         "type": "github"
       }
     },
+    "koudai": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797326230,
+        "narHash": "sha256-w10ZVdwd4O94mZlPNSrDiHzQ8AoYqLiyVwrjyYqLxSc=",
+        "owner": "shwk1",
+        "repo": "koudai",
+        "rev": "f301a386122cf4f1855ee9621739c940d057ee7d",
+        "type": "github"
+      },
+      "original": {
+        "owner": "shwk1",
+        "repo": "koudai",
+        "rev": "f301a386122cf4f1855ee9621739c940d057ee7d",
+        "type": "github"
+      }
+    },
     "nix-index-database": {
       "inputs": {
         "nixpkgs": [
@@ -569,6 +590,7 @@
         "hermes-agent": "hermes-agent",
         "home-manager": "home-manager",
         "kenku-pkgs": "kenku-pkgs",
+        "koudai": "koudai",
         "nix-index-database": "nix-index-database",
         "nixos-hardware": "nixos-hardware",
         "nixpkgs": "nixpkgs_2",
