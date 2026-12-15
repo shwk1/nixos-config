@@ -1,0 +1,22 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "shwki"
+            }
+        ],
+        "Category": "Date and Time",
+        "Description": "Classic Windows 98 Date/Time Properties clock and calendar for Neo-Win98",
+        "Icon": "preferences-system-time",
+        "Id": "org.nixos.neowin98.clock",
+        "License": "MIT",
+        "Name": "Neo-Win98 Clock & Calendar",
+        "Version": "1.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-Provides": [
+        "org.kde.plasma.time",
+        "org.kde.plasma.date"
+    ]
+}

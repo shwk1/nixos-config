@@ -90,6 +90,28 @@
         "type": "github"
       }
     },
+    "claude-desktop": {
+      "inputs": {
+        "flake-parts": "flake-parts",
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797037976,
+        "narHash": "sha256-fxdZqgfRK7wsDM3DMDz3cKIuCxiOHo98mkjG2o2M/9A=",
+        "ref": "refs/heads/main",
+        "rev": "219aa62ad04635a6bfb8d93c1dc760ecf0a6baae",
+        "revCount": 1621,
+        "type": "git",
+        "url": "https://github.com/aaddrick/claude-desktop-debian"
+      },
+      "original": {
+        "rev": "219aa62ad04635a6bfb8d93c1dc760ecf0a6baae",
+        "type": "git",
+        "url": "https://github.com/aaddrick/claude-desktop-debian"
+      }
+    },
     "firefox-gnome-theme": {
       "flake": false,
       "locked": {
@@ -107,6 +129,24 @@
       }
     },
     "flake-parts": {
+      "inputs": {
+        "nixpkgs-lib": "nixpkgs-lib"
+      },
+      "locked": {
+        "lastModified": 1796169493,
+        "narHash": "sha256-Ljl9I/IJyDOIfWQtXod8f81JnDgc4HoveQrobekrtX4=",
+        "owner": "hercules-ci",
+        "repo": "flake-parts",
+        "rev": "63bf28d1422cb81de4e64a29cb4c7b92ca5d97fc",
+        "type": "github"
+      },
+      "original": {
+        "owner": "hercules-ci",
+        "repo": "flake-parts",
+        "type": "github"
+      }
+    },
+    "flake-parts_2": {
       "inputs": {
         "nixpkgs-lib": [
           "hermes-agent",
@@ -127,7 +167,7 @@
         "type": "github"
       }
     },
-    "flake-parts_2": {
+    "flake-parts_3": {
       "inputs": {
         "nixpkgs-lib": [
           "stylix",
@@ -221,7 +261,7 @@
     },
     "hermes-agent": {
       "inputs": {
-        "flake-parts": "flake-parts",
+        "flake-parts": "flake-parts_2",
         "home-manager": [
           "home-manager"
         ],
@@ -231,11 +271,11 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1796880664,
-        "narHash": "sha256-96MR/OBR7zA4YWbO2Hau9WJDLazUNkjznKVUTy459vA=",
+        "lastModified": 1797179013,
+        "narHash": "sha256-tZVnrGmFA1PzRYJrQZlqzQ086sLn1eg9hz/4AZdslc8=",
         "owner": "NousResearch",
         "repo": "hermes-agent",
-        "rev": "cde8280529e03d235ad596b39ca6d9f195b13c65",
+        "rev": "05862f9e4026d618495db4df3da047d9c23c54f2",
         "type": "github"
       },
       "original": {
@@ -251,11 +291,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796790674,
-        "narHash": "sha256-QaGnMLLsQ5OAAZmbvCPVN3gzJbgQKctlXnc/ObujPvY=",
+        "lastModified": 1797138132,
+        "narHash": "sha256-Pxvay1c8AFqkWxksNkV3MF1vt8HlNSbP+hqBeVnub4U=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "24e60be4c1e46ad242ef55631be1eabcb5f4065e",
+        "rev": "e07373d2912055ee814b53067971ab098ac153d6",
         "type": "github"
       },
       "original": {
@@ -360,13 +400,28 @@
         "type": "github"
       }
     },
+    "nixpkgs-lib": {
+      "locked": {
+        "lastModified": 1795928076,
+        "narHash": "sha256-2/n+aJ69nHqhMh3//zNOzohEu5bI29vtIhtXQ6Cns3M=",
+        "owner": "nix-community",
+        "repo": "nixpkgs.lib",
+        "rev": "052e13f3a0d2defdd6ac5024c21fc127d1da09ee",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-community",
+        "repo": "nixpkgs.lib",
+        "type": "github"
+      }
+    },
     "nixpkgs_2": {
       "locked": {
-        "lastModified": 1796541329,
-        "narHash": "sha256-MUOpxIfAgUwK21CCfOOVW5fUuVQZp0NF0aIqd5iCPYA=",
+        "lastModified": 1796840808,
+        "narHash": "sha256-CiN1yJeCXmymj87irCF6TEvUCqZU7dRwN0C91bQ5t/Y=",
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "f13cc2263db2091fb4650f8029eb334455cbde33",
+        "rev": "a349d4b3ce421fa2a68b233bf13609665ebf0884",
         "type": "github"
       },
       "original": {
@@ -427,11 +482,11 @@
     "plasma-panel-colorizer": {
       "flake": false,
       "locked": {
-        "lastModified": 1796600031,
-        "narHash": "sha256-d/+7dJsu0ob0eluEX0mJrrLnevmoMC1TpGcYYqVNuHw=",
+        "lastModified": 1796956495,
+        "narHash": "sha256-g7czjRErVbpKXnT7RcBh4IOdTuBW8WO9HSIc7aZFOaE=",
         "owner": "luisbocanegra",
         "repo": "plasma-panel-colorizer",
-        "rev": "81afcf944c25bb4452a85b7669a41da0f06f1e57",
+        "rev": "5219ce67e1d40aca7089c6a00486b1c474461150",
         "type": "github"
       },
       "original": {
@@ -490,15 +545,15 @@
         "type": "github"
       }
     },
-    "rog-g614": {
+    "rogd": {
       "inputs": {
         "nixpkgs": [
           "nixpkgs"
         ]
       },
       "locked": {
-        "lastModified": 1796867034,
-        "narHash": "sha256-dfp3ETv2m6Ym1tHaASP3of3mFeii6L3634hJRs8yLuY=",
+        "lastModified": 1797298809,
+        "narHash": "sha256-OGj6iAypUh5eAbX6JA6ZXPKpQA1MLwoWovfMIoIWNYM=",
         "path": "/home/shwki/Documents/rog-strix-g16-control",
         "type": "path"
       },
@@ -510,6 +565,7 @@
     "root": {
       "inputs": {
         "antigravity": "antigravity",
+        "claude-desktop": "claude-desktop",
         "hermes-agent": "hermes-agent",
         "home-manager": "home-manager",
         "kenku-pkgs": "kenku-pkgs",
@@ -518,7 +574,7 @@
         "nixpkgs": "nixpkgs_2",
         "plasma-manager": "plasma-manager",
         "plasma-panel-colorizer": "plasma-panel-colorizer",
-        "rog-g614": "rog-g614",
+        "rogd": "rogd",
         "rust-overlay": "rust-overlay",
         "stylix": "stylix",
         "zen-browser": "zen-browser"
@@ -531,11 +587,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796826847,
-        "narHash": "sha256-YDaJSc5ZB3oIet8ib5qS0VUgVzPXY9R96CQ+pA+VtP0=",
+        "lastModified": 1797176844,
+        "narHash": "sha256-1UCh4V8vr2l/OrYeVgwVdDHORYG0XsY0PHi1rqJRqpg=",
         "owner": "oxalica",
         "repo": "rust-overlay",
-        "rev": "0e754f122e4ba67a11066ca5e6c469e421a083cc",
+        "rev": "620b6d10bec8609fc1978eeab96076a56cbf8221",
         "type": "github"
       },
       "original": {
@@ -551,7 +607,7 @@
         "base16-helix": "base16-helix",
         "base16-vim": "base16-vim",
         "firefox-gnome-theme": "firefox-gnome-theme",
-        "flake-parts": "flake-parts_2",
+        "flake-parts": "flake-parts_3",
         "gnome-shell": "gnome-shell",
         "nixpkgs": [
           "nixpkgs"
@@ -722,11 +778,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796783385,
-        "narHash": "sha256-MJUrce5yX8crZJeCWriCmWx2KjRMkcW1z0jvgNGBxBU=",
+        "lastModified": 1797154187,
+        "narHash": "sha256-BVqW90mJ2M/7y20ESBygzsmrlbCDmlXAe2D9tbREAAI=",
         "owner": "0xc000022070",
         "repo": "zen-browser-flake",
-        "rev": "8e7442c057db097f2b405d91f239ba9acef4a0b3",
+        "rev": "93f08282261c237741f0e05127123e88e8c09443",
         "type": "github"
       },
       "original": {

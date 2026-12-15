@@ -1,0 +1,19 @@
+{
+    "KPackageStructure": "Plasma/Wallpaper",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "shwki"
+            }
+        ],
+        "Category": "",
+        "Description": "Rotating static & animated (video/GIF) wallpaper with smart auto-pause",
+        "Icon": "preferences-desktop-wallpaper",
+        "Id": "org.nixos.neowin98.wallpaper",
+        "License": "MIT",
+        "Name": "Neo-Win98 Animated Slideshow",
+        "Version": "1.0"
+    },
+    "X-KDE-ParentApp": "org.kde.plasmashell",
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

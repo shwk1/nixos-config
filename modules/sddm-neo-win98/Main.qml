@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
 import QtQuick.VirtualKeyboard
+import Qt.labs.folderlistmodel
 
 Rectangle {
     id: root
@@ -11,6 +12,10 @@ Rectangle {
 
     readonly property string uiFont: config.Font || "DepartureMono Nerd Font"
     readonly property int uiFontSize: parseInt(config.FontSize) || 10
+    readonly property string fallbackWallpaper: config.Background || "win98-wallpaper.jpg"
+    readonly property string wallpaperDir: config.BackgroundDir || ""
+    property string selectedWallpaper: ""
+    property bool wallpaperPicked: false
     property int sessionIndex: (sessionModel && sessionModel.lastIndex >= 0) ? sessionModel.lastIndex : 0
     property int userIndex: (userModel && userModel.lastIndex >= 0) ? userModel.lastIndex : 0
     property string statusText: ""
@@ -79,12 +84,35 @@ Rectangle {
         sddm.login(u, passwordInput.text, sessionIndex);
     }
 
+    function pickRandomWallpaper() {
+        if (wallpaperPicked || wallpaperFolder.status !== FolderListModel.Ready || wallpaperFolder.count <= 0)
+            return;
+        wallpaperPicked = true;
+        var idx = Math.floor(Math.random() * wallpaperFolder.count);
+        var picked = String(wallpaperFolder.get(idx, "fileUrl") || "");
+        if (picked.length > 0)
+            selectedWallpaper = picked;
+    }
+
     Component.onCompleted: {
+        pickRandomWallpaper();
         userInput.text = initialUserName();
         if (userInput.text.length > 0)
             passwordInput.forceActiveFocus();
         else
             userInput.forceActiveFocus();
+    }
+
+    FolderListModel {
+        id: wallpaperFolder
+        folder: root.wallpaperDir.length > 0
+                ? (root.wallpaperDir.startsWith("file://") ? root.wallpaperDir : "file://" + root.wallpaperDir)
+                : ""
+        nameFilters: ["*.jpg", "*.jpeg", "*.png", "*.webp", "*.JPG", "*.JPEG", "*.PNG", "*.WEBP"]
+        showDirs: false
+        showDotAndDotDot: false
+        showHidden: false
+        onStatusChanged: root.pickRandomWallpaper()
     }
 
     Timer {
@@ -225,9 +253,13 @@ Rectangle {
     Image {
         id: wallpaper
         anchors.fill: parent
-        source: config.Background || "win98-wallpaper.jpg"
+        source: root.selectedWallpaper.length > 0 ? root.selectedWallpaper : root.fallbackWallpaper
         fillMode: Image.PreserveAspectCrop
         smooth: true
+        onStatusChanged: {
+            if (status === Image.Error && root.selectedWallpaper.length > 0)
+                root.selectedWallpaper = "";
+        }
     }
 
     // Dismiss session popup on background click
