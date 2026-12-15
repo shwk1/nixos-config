@@ -33,7 +33,7 @@
         nordzy-icon-theme
         nordzy-cursor-theme
       ]
-      ++ [ inputs.koudai.packages.${pkgs.system}.default ];
+      ++ [ inputs.koudai.packages.${pkgs.stdenv.hostPlatform.system}.default ];
 
     home.sessionPath = [ "$HOME/.local/bin" "$HOME/.npm-global/bin" ];
 
@@ -55,7 +55,7 @@
         Wants = [ "network-online.target" ];
       };
       Service = {
-        ExecStart = "${inputs.koudai.packages.${pkgs.system}.default}/bin/koudai";
+        ExecStart = "${inputs.koudai.packages.${pkgs.stdenv.hostPlatform.system}.default}/bin/koudai";
         Restart = "on-failure";
         RestartSec = 3;
         NoNewPrivileges = true;
