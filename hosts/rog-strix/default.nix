@@ -15,6 +15,7 @@
     ../../modules/niri.nix
     ../../modules/searxng.nix
     ../../modules/dsh.nix
+    ../../modules/phone-ssh.nix
     ../../modules/theme.nix
   ];
 
