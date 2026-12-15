@@ -66,6 +66,13 @@
       inputs.home-manager.follows = "home-manager";
     };
 
+    # Koudai: mobile <-> Linux companion (own project). Pinned to the v1.1.2
+    # commit; bump is a deliberate edit of the rev (2026-12-15).
+    koudai = {
+      url = "github:shwk1/koudai/f301a386122cf4f1855ee9621739c940d057ee7d";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # Custom ROG Strix G16 (G614PR) daemon, CLI and ratatui TUI.
     rogd = {
       url = "path:/home/shwki/Documents/rog-strix-g16-control";
