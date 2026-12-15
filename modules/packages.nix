@@ -57,12 +57,16 @@
     slurp
     wl-clipboard
     networkmanagerapplet
-    nautilus
     pywal
     obsidian
     rclone
 
     # --- Apps ---
+    xdg-terminal-exec
+    peazip
+    notepad-next
+    qview
+    sioyek
     heroic
     pear-desktop
     obs-studio
@@ -83,6 +87,8 @@
     inputs.antigravity.packages.${pkgs.stdenv.hostPlatform.system}.google-antigravity
     inputs.antigravity.packages.${pkgs.stdenv.hostPlatform.system}.google-antigravity-cli
     inputs.antigravity.packages.${pkgs.stdenv.hostPlatform.system}.google-antigravity-ide
+    claude-code
+    inputs.claude-desktop.packages.${pkgs.stdenv.hostPlatform.system}.claude-desktop-fhs
     # --- Gaming ---
     (prismlauncher.override {
       jdks = [

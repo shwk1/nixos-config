@@ -41,6 +41,24 @@ in
     };
   };
 
+  # Expose only /home/shwki/Pictures/Wallpapers read-only to SDDM without
+  # loosening /home/shwki (0700) or isolating display-manager in a mount ns.
+  systemd.mounts = [
+    {
+      description = "Read-only wallpapers directory for SDDM";
+      what = "/home/shwki/Pictures/Wallpapers";
+      where = "/run/sddm-wallpapers";
+      type = "none";
+      options = "bind,ro";
+      unitConfig = {
+        ConditionPathExists = "/home/shwki/Pictures/Wallpapers";
+        RequiresMountsFor = "/home";
+      };
+      wantedBy = [ "multi-user.target" "display-manager.service" ];
+      before = [ "display-manager.service" ];
+    }
+  ];
+
   services.desktopManager.plasma6.enable = true;
   services.displayManager.defaultSession = lib.mkForce "plasma";
 
@@ -97,7 +115,26 @@ in
   # Plasma uses KWallet for org.freedesktop.secrets; avoid D-Bus duplicate conflict with gnome-keyring.
   services.gnome.gnome-keyring.enable = lib.mkForce false;
   environment.plasma6.excludePackages = with pkgs.kdePackages; [
+    # Software center & unused Plasma extras
     discover
+    khelpcenter
+    krdp
+    qrca
+    plasma-keyboard
+    qtvirtualkeyboard
+    plasma-workspace-wallpapers
+    plasma-browser-integration
+    baloo-widgets
+    aurorae
+    union
+    # Replaced or unused KDE apps (Kitty, Neovim/VS Code, Flameshot, etc.)
+    konsole
+    kate
+    ktexteditor
+    elisa
+    okular
+    gwenview
+    ark
   ];
   services.fstrim.enable = true;
   services.fwupd.enable = true;

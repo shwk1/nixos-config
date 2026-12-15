@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0
+      http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+  <kcfgfile name=""/>
+
+  <group name="General">
+    <entry name="FolderPath" type="String">
+      <label>Folder containing wallpapers (images, GIFs, videos)</label>
+      <default></default>
+    </entry>
+    <entry name="FallbackImage" type="String">
+      <label>Fallback wallpaper image if folder is empty</label>
+      <default></default>
+    </entry>
+    <entry name="IntervalMinutes" type="Int">
+      <label>Rotation interval in minutes</label>
+      <default>15</default>
+    </entry>
+    <entry name="RandomOrder" type="Bool">
+      <label>Pick wallpapers in random order</label>
+      <default>true</default>
+    </entry>
+    <entry name="PauseOnMaximized" type="Bool">
+      <label>Pause animated wallpapers when a window is maximized or fullscreen</label>
+      <default>true</default>
+    </entry>
+    <entry name="MuteVideo" type="Bool">
+      <label>Mute video wallpaper audio</label>
+      <default>true</default>
+    </entry>
+    <entry name="TransitionType" type="String">
+      <label>Transition animation</label>
+      <default>crossfade</default>
+    </entry>
+    <entry name="TransitionMode" type="String">
+      <label>Transition mode (single, random_all, random_pool, cycle_pool)</label>
+      <default>single</default>
+    </entry>
+    <entry name="TransitionPool" type="String">
+      <label>Comma-separated transition pool for random_pool / cycle_pool</label>
+      <default>crossfade,wipe_right,slide_left,zoom_fade</default>
+    </entry>
+    <entry name="TransitionDurationMs" type="Int">
+      <label>Transition animation duration in milliseconds</label>
+      <default>650</default>
+    </entry>
+    <entry name="TransitionEasing" type="String">
+      <label>Transition easing curve (in_out_cubic, out_cubic, in_out_quad, linear)</label>
+      <default>in_out_cubic</default>
+    </entry>
+    <entry name="FillMode" type="String">
+      <label>Wallpaper fill mode (crop, fit, stretch)</label>
+      <default>crop</default>
+    </entry>
+  </group>
+
+</kcfg>

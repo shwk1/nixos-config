@@ -96,7 +96,7 @@
     description = "shwki";
     shell = pkgs.zsh;
     extraGroups = [ "networkmanager" "wheel" "gamemode" "video" "render" "input" ];
-    packages = with pkgs; [ kdePackages.kate ];
+    packages = [ ];
   };
 
   # --- nh (Nix helper) ---
@@ -112,6 +112,15 @@
   # --- Garbage collection ---
   nix.gc.automatic = false; # handled by programs.nh.clean
   nix.optimise.automatic = true;
+
+  # --- /tmp in RAM ---
+  # nix-daemon builds in /tmp; local CUDA builds (llama-cpp-cuda, btop) wrote
+  # their intermediates to the system SSD. 50 % of 38 GiB fits those builds;
+  # if one ever runs out of space, point nix.settings.build-dir elsewhere.
+  boot.tmp = {
+    useTmpfs = true;
+    tmpfsSize = "50%";
+  };
 
   # --- Ananicy (priority tuning for games and desktop) ---
   services.ananicy = {

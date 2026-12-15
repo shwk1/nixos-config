@@ -67,8 +67,14 @@
     };
 
     # Custom ROG Strix G16 (G614PR) daemon, CLI and ratatui TUI.
-    rog-g614 = {
+    rogd = {
       url = "path:/home/shwki/Documents/rog-strix-g16-control";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    # Claude Desktop for Linux (official .deb repackaged with FHS + Cowork support).
+    claude-desktop = {
+      url = "git+https://github.com/aaddrick/claude-desktop-debian?rev=219aa62ad04635a6bfb8d93c1dc760ecf0a6baae";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -84,7 +90,7 @@
         nixos-hardware.nixosModules.common-pc-laptop-ssd
 
         inputs.stylix.nixosModules.stylix
-        inputs.rog-g614.nixosModules.default
+        inputs.rogd.nixosModules.default
 
         home-manager.nixosModules.home-manager
         {

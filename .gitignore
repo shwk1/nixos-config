@@ -6,3 +6,11 @@
 
 # Symlink de `nix build` en la raíz (apunta a un toplevel, no es fuente).
 result
+
+# Secrets and logs never go in the repo.
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.log

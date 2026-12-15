@@ -2,7 +2,7 @@
 
 {
   # ============================================================================
-  # ASUS ROG Strix G16 (G614PR) — Custom daemon (rog-g614d), CLI & ratatui TUI
+  # ASUS ROG Strix G16 (G614PR) — Custom daemon (rogd), CLI & ratatui TUI
   # ============================================================================
 
   # Reemplaza asusd/asusctl por nuestro propio controlador ligero en Rust.
@@ -14,7 +14,7 @@
   # Avoid power-profile conflicts.
   services.power-profiles-daemon.enable = false;
 
-  services.rog-g614 = {
+  services.rogd = {
     enable = true;
     acProfile = "balanced";
     batteryProfile = "quiet";
@@ -30,20 +30,20 @@
   # Fan curves (quiet at idle, controlled under load) vía rogctl
   # ============================================================================
 
-  systemd.services.rog-g614-fan-curves = {
+  systemd.services.rogd-fan-curves = {
     description = "Apply custom G614PR fan curves via rogctl";
-    after = [ "rog-g614d.service" ];
-    wants = [ "rog-g614d.service" ];
-    partOf = [ "rog-g614d.service" ];
-    wantedBy = [ "rog-g614d.service" "multi-user.target" ];
-    path = [ config.services.rog-g614.package pkgs.coreutils ];
+    after = [ "rogd.service" ];
+    wants = [ "rogd.service" ];
+    partOf = [ "rogd.service" ];
+    wantedBy = [ "rogd.service" "multi-user.target" ];
+    path = [ config.services.rogd.package pkgs.coreutils ];
     serviceConfig = {
       Type = "oneshot";
       RemainAfterExit = true;
     };
     script = ''
       for _ in $(seq 1 30); do
-        [ -S /run/rog-g614d.sock ] && break
+        [ -S /run/rogd.sock ] && break
         sleep 1
       done
       # Esperar a que el daemon termine de abrir el socket tras un reinicio.

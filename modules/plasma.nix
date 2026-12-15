@@ -24,7 +24,17 @@
         library = "org.kde.klassy";
         theme = "Klassy";
       };
-      wallpaper = "${config.xdg.dataHome}/wallpapers/win98-wallpaper.jpg";
+      wallpaperCustomPlugin = {
+        plugin = "org.nixos.neowin98.wallpaper";
+        config.General = {
+          FolderPath = "${config.home.homeDirectory}/Pictures/Wallpapers";
+          FallbackImage = "${config.xdg.dataHome}/wallpapers/win98-wallpaper.jpg";
+          IntervalMinutes = 15;
+          RandomOrder = true;
+          PauseOnMaximized = true;
+          MuteVideo = true;
+        };
+      };
       splashScreen = {
         engine = "none";
         theme = "None";
@@ -98,6 +108,14 @@
       };
     };
 
+    # Windows-style region screenshot shortcuts (Shift+Meta+S and Print Screen) -> Spectacle
+    hotkeys.commands.region-screenshot = {
+      name = "Region Screenshot";
+      comment = "Capture screen region to copy or save";
+      command = "spectacle -r";
+      keys = [ "Meta+Shift+S" "Print" ];
+    };
+
     # ==========================================================================
     # Classic Windows 98 bottom taskbar
     # ==========================================================================
@@ -146,19 +164,8 @@
             };
           }
 
-          # Classic 24h clock
-          {
-            digitalClock = {
-              calendar.firstDayOfWeek = "monday";
-              time.format = "24h";
-              date.enable = false;
-              font = {
-                family = "Iosevka Aile";
-                weight = 400;
-                size = 10;
-              };
-            };
-          }
+          # Classic Neo-Win98 24h sunken tray clock + Date/Time Properties calendar
+          "org.nixos.neowin98.clock"
         ];
       }
     ];
@@ -167,6 +174,9 @@
     # KWin, Klassy (sharp Win98 borders), Dolphin & window rules
     # ==========================================================================
     configFile = {
+      # KDE KTerminalLauncherJob reads kdeglobals (ignores $TERMINAL/xdg-terminals.list); konsole is excluded.
+      "kdeglobals"."General"."TerminalApplication" = "kitty";
+      "kdeglobals"."General"."TerminalService" = "kitty.desktop";
       "kdeglobals"."KDE"."SingleClick" = false;
       "kdeglobals"."KDE"."AnimationDurationFactor" = 0;
       # Wire Plasma 6 Light/Dark toggle to Neo-Win98 Look-and-Feel packages so SE98/Klassy/Fusion stay intact.
@@ -207,26 +217,20 @@
       "dolphinrc"."UiSettings"."ColorScheme" = "";
       "baloofilerc"."Basic Settings"."Indexing-Enabled" = false;
 
-      # KWin rules: keep Cúpula Central borderless, force Win98 titlebar on Steam & Kenku FM.
+      # Spectacle configured like Windows Snipping Tool: auto-copy to clipboard for instant Ctrl+V.
+      "spectaclerc"."General"."clipboardGroup" = "PostScreenshotCopyImage";
+      "spectaclerc"."General"."autoSaveImage" = false;
+      "spectaclerc"."GuiConfig"."quitAfterSaveCopyExport" = true;
+      "spectaclerc"."ImageSave"."imageSaveLocation" = "file://${config.home.homeDirectory}/Pictures/Screenshots";
+
+      # KWin rules: keep Cúpula Central borderless (let CSD apps like Steam/Kenku FM use their own chrome).
       "kwinrulesrc"."1"."Description" = "Cúpula Central sin bordes";
       "kwinrulesrc"."1"."decorationpolicy" = "none";
       "kwinrulesrc"."1"."decorationpolicyrule" = 2;
       "kwinrulesrc"."1"."wmclass" = "cupula-central";
       "kwinrulesrc"."1"."wmclassmatch" = 1;
 
-      "kwinrulesrc"."win98-steam"."Description" = "Win98 Classic borders for Steam";
-      "kwinrulesrc"."win98-steam"."noborder" = false;
-      "kwinrulesrc"."win98-steam"."noborderrule" = 2;
-      "kwinrulesrc"."win98-steam"."wmclass" = "steam";
-      "kwinrulesrc"."win98-steam"."wmclassmatch" = 2;
-
-      "kwinrulesrc"."win98-kenku"."Description" = "Win98 Classic borders for Kenku FM";
-      "kwinrulesrc"."win98-kenku"."noborder" = false;
-      "kwinrulesrc"."win98-kenku"."noborderrule" = 2;
-      "kwinrulesrc"."win98-kenku"."wmclass" = "kenku";
-      "kwinrulesrc"."win98-kenku"."wmclassmatch" = 2;
-
-      "kwinrulesrc"."General"."Order" = "1,win98-steam,win98-kenku";
+      "kwinrulesrc"."General"."Order" = "1";
     };
   };
 
