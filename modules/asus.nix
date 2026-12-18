@@ -21,10 +21,15 @@
     chargeLimit = 80;
     remapCopilotToRightCtrl = true;
     m4Keycodes = [ 203 ];
-    m5Keycodes = [ ];
+    m5Keycodes = [ 202 ]; # Fn+F4 (Aura key)
     m4Action = "cycle_profile";
-    m5Action = "none";
+    m5Action = "cycle_aura_mode";
   };
+
+  # rog-tui look: Win98 (matches the Plasma Neo-Win98 theme); the public default is "modern".
+  home-manager.users.shwki.xdg.configFile."rogd/tui.toml".text = ''
+    theme = "win98"
+  '';
 
   # ============================================================================
   # Fan curves (quiet at idle, controlled under load) vía rogctl
