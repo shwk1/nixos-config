@@ -81,7 +81,8 @@
     allowedTCPPorts = [ ];
     allowedUDPPorts = [ 4950 4955 2302 2303 ];
     allowedUDPPortRanges = [ { from = 27000; to = 27050; } ];
-    interfaces."tailscale0".allowedTCPPorts = [ 3081 8787 ];
+    interfaces."wlp4s0".allowedTCPPorts = [ 9876 ];
+    interfaces."tailscale0".allowedTCPPorts = [ 3081 8787 9876 ];
   };
 
   hardware.enableAllFirmware = true;
