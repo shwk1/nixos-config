@@ -56,6 +56,9 @@
       };
       Service = {
         ExecStart = "${inputs.koudai.packages.${pkgs.stdenv.hostPlatform.system}.default}/bin/koudai";
+        # Optional secrets (DEEPSEEK_API_KEY for [quotas]); kept out of the
+        # Nix store and the repo. The leading "-" makes a missing file fine.
+        EnvironmentFile = "-%h/.config/koudai/secrets.env";
         Restart = "on-failure";
         RestartSec = 3;
         NoNewPrivileges = true;
