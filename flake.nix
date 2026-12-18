@@ -66,10 +66,11 @@
       inputs.home-manager.follows = "home-manager";
     };
 
-    # Koudai: mobile <-> Linux companion (own project). Pinned to the v1.2.0
-    # commit; bump is a deliberate edit of the rev (2026-12-15).
+    # Koudai: mobile <-> Linux companion (own project). Pinned to main after
+    # #105 (AI Quotas rings + Claude plan + DeepSeek wallet); bump is a
+    # deliberate edit of the rev (2026-12-18).
     koudai = {
-      url = "github:shwk1/koudai/fc2be34a7bb10ec209f512a5cd33121c6d7af3a3";
+      url = "github:shwk1/koudai/d5f8f9593dbb746a1b3552f6d69311ce724f32d2";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
