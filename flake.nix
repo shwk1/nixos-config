@@ -51,10 +51,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Pinned for the same reason, and this one ships a proprietary binary
-    # (2026-11-30).
+    # Pinned for the same reason, and this one ships a proprietary binary.
+    # Bumped 2026-12-15: app 2.41.1, ide 2.10.0, cli 1.5.31 (matches the
+    # self-updated ~/.local/bin/agy 1.5.31).
     antigravity = {
-      url = "github:jacopone/antigravity-nix/6e1ea646aeb410cdc181403fa63a37ac5e338e4f";
+      url = "github:jacopone/antigravity-nix/96f41520806a8032ee290ad4fecc20b63d389c2b";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -82,7 +83,7 @@
 
     # Claude Desktop for Linux (official .deb repackaged with FHS + Cowork support).
     claude-desktop = {
-      url = "git+https://github.com/aaddrick/claude-desktop-debian?rev=219aa62ad04635a6bfb8d93c1dc760ecf0a6baae";
+      url = "git+https://github.com/aaddrick/claude-desktop-debian?rev=3acaced19dadb2b2dd745abb4ecee801da3634ba";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
