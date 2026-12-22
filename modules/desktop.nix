@@ -61,6 +61,8 @@ in
 
   services.desktopManager.plasma6.enable = true;
   services.displayManager.defaultSession = lib.mkForce "plasma";
+  # Labwc in parallel with Plasma for Tsui validation (SDDM offers both).
+  programs.labwc.enable = true;
 
   # KDE Connect disabled at startup (enable if phone integration is needed).
   programs.kdeconnect.enable = false;
@@ -80,6 +82,7 @@ in
     vanilla-dmz
     bibata-cursors
     sddmTheme
+    wlr-randr
   ];
 
   xdg.portal = {
@@ -88,9 +91,16 @@ in
     extraPortals = [
       pkgs.kdePackages.xdg-desktop-portal-kde
       pkgs.xdg-desktop-portal-gtk
+      pkgs.xdg-desktop-portal-wlr
     ];
-    config.common.default = "kde";
-
+    config = {
+      common.default = "kde";
+      labwc = {
+        default = [ "gtk" ];
+        "org.freedesktop.impl.portal.ScreenCast" = [ "wlr" ];
+        "org.freedesktop.impl.portal.Screenshot" = [ "wlr" ];
+      };
+    };
   };
 
   # ============================================================================

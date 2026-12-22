@@ -67,6 +67,24 @@
       Install.WantedBy = [ "default.target" ];
     };
 
+    # --- Shutter wallpaper slideshow (headless, drives Tsui) ---
+    # shortcut: Shutter is not packaged in Nix (like tsui above); runs the repo launcher
+    # (nix develop + uv). Migrate to a flake package/input once Shutter has one.
+    # `shutter cycle` idles while $XDG_RUNTIME_DIR/tsui.sock is absent (Plasma sessions).
+    systemd.user.services.shutter-cycle = {
+      Unit = {
+        Description = "Shutter wallpaper slideshow for Tsui";
+        After = [ "graphical-session.target" ];
+        PartOf = [ "graphical-session.target" ];
+      };
+      Service = {
+        ExecStart = "/home/shwki/Documents/Proyectos/Shutter/shutter.sh cycle";
+        Restart = "on-failure";
+        RestartSec = 10;
+      };
+      Install.WantedBy = [ "graphical-session.target" ];
+    };
+
     # --- Aviso de vmcore ---
     # modules/boot.nix deja /var/crash/ATTENTION cuando un cuelgue produjo un
     # dump; esto lo convierte en una notificación de escritorio al entrar, sin
@@ -101,7 +119,7 @@
     };
 
 
-    # --- Terminal (Windows 98 MS-DOS Prompt — authentic 16-color VGA palette) ---
+    # --- Terminal (Window Maker / NeXTSTEP matte silver — matches st + ncmpcpp rice) ---
     programs.kitty = {
       enable = true;
       settings = {
@@ -112,33 +130,32 @@
         cursor_shape = "block";
         cursor_blink_interval = "0.5";
         window_padding_width = 6;
-        # hide_window_decorations stays unset (default `no`): keeps the Klassy Win98 titlebar.
       };
-      # Override Stylix light base16 so Kitty renders as an authentic Win98 MS-DOS Prompt.
+      # Override Stylix so Kitty renders as matte silver #b5b5b5 with crisp black ink.
       extraConfig = lib.mkAfter ''
-        background #000000
-        foreground #c0c0c0
-        cursor #c0c0c0
-        cursor_text_color #000000
-        selection_background #c0c0c0
-        selection_foreground #000000
+        background #b5b5b5
+        foreground #000000
+        cursor #000000
+        cursor_text_color #b5b5b5
+        selection_background #525252
+        selection_foreground #ffffff
 
-        # Classic 16-color VGA / MS-DOS palette
+        # High-contrast 16-color palette tuned for matte silver #b5b5b5
         color0  #000000
-        color1  #aa0000
-        color2  #00aa00
-        color3  #aa5500
-        color4  #0000aa
-        color5  #aa00aa
-        color6  #00aaaa
-        color7  #c0c0c0
-        color8  #555555
-        color9  #ff5555
-        color10 #55ff55
-        color11 #ffff55
-        color12 #5555ff
-        color13 #ff55ff
-        color14 #55ffff
+        color1  #8b1a1a
+        color2  #1a5c1a
+        color3  #7a4f00
+        color4  #1a2f8b
+        color5  #6b1a6b
+        color6  #0f5c5c
+        color7  #4a4a4a
+        color8  #525252
+        color9  #b02020
+        color10 #237323
+        color11 #966200
+        color12 #2544b8
+        color13 #8a248a
+        color14 #167575
         color15 #ffffff
       '';
     };
@@ -437,6 +454,281 @@
       enable = true;
       desktop.enable = true;
     };
+
+    # --- Labwc (parallel session for Tsui validation) ---
+    xdg.configFile."labwc/environment".text = ''
+      XKB_DEFAULT_LAYOUT=us
+      XKB_DEFAULT_VARIANT=altgr-intl
+      XCURSOR_THEME=Vanilla-DMZ
+      XCURSOR_SIZE=24
+    '';
+
+    # Window Maker / NeXTSTEP window decorations matching Tsui and Dolphin.
+    xdg.configFile."labwc/themerc".text = ''
+      border.width: 1
+      padding.height: 3
+      window.titlebar.padding.width: 6
+      window.titlebar.padding.height: 2
+      window.label.text.justify: center
+
+      window.active.border.color: #000000
+      window.inactive.border.color: #000000
+
+      window.active.title.bg: flat solid
+      window.active.title.bg.color: #525252
+      window.active.label.text.color: #ffffff
+      window.active.button.unpressed.image.color: #ffffff
+
+      window.inactive.title.bg: flat solid
+      window.inactive.title.bg.color: #aeaaae
+      window.inactive.label.text.color: #000000
+      window.inactive.button.unpressed.image.color: #000000
+
+      menu.border.width: 1
+      menu.border.color: #000000
+      menu.title.bg.color: #525252
+      menu.title.text.color: #ffffff
+      menu.title.text.justify: left
+      menu.items.bg.color: #aeaaae
+      menu.items.text.color: #000000
+      menu.items.active.bg.color: #ffffff
+      menu.items.active.text.color: #000000
+      menu.separator.color: #000000
+      menu.separator.width: 1
+      menu.separator.padding.height: 0
+    '';
+
+    # Window Maker style desktop right-click root menu.
+    xdg.configFile."labwc/menu.xml".text = let
+      tsuiSend = cmd: "python3 -c 'import os,socket;s=socket.socket(socket.AF_UNIX);s.connect(os.path.join(os.environ.get(&quot;XDG_RUNTIME_DIR&quot;,f&quot;/run/user/{os.getuid()}&quot;),&quot;tsui.sock&quot;));s.sendall(b&quot;${cmd}\\n&quot;)'";
+    in ''
+      <?xml version="1.0" encoding="UTF-8"?>
+      <openbox_menu>
+        <menu id="root-menu" label="Window Maker">
+          <separator label="Window Maker" />
+          <menu id="apps-menu" label="Applications">
+            <separator label="Applications" />
+            <item label="Terminal (kitty)"><action name="Execute" command="kitty" /></item>
+            <item label="Browser (Zen)"><action name="Execute" command="zen-beta" /></item>
+            <item label="Files (Dolphin)"><action name="Execute" command="dolphin" /></item>
+            <item label="Helm (M5)"><action name="Execute" command="kitty --class cupula-central --title Helm -o hide_window_decorations=yes -o background=#191724 -o background_opacity=0.80 -o background_blur=1 -o window_padding_width=0 -o remember_window_size=no -o initial_window_width=132c -o initial_window_height=38c /home/shwki/.local/bin/cup" /></item>
+            <item label="Wallpapers (kabe98)"><action name="Execute" command="kabe98" /></item>
+            <item label="Slideshow (Shutter)"><action name="Execute" command="shutter" /></item>
+          </menu>
+          <item label="Run..."><action name="Execute" command="${tsuiSend "menu"}" /></item>
+          <menu id="ws-menu" label="Workspaces">
+            <separator label="Workspaces" />
+            <item label="main    W+1"><action name="GoToDesktop" to="1" /></item>
+            <item label="term    W+2"><action name="GoToDesktop" to="2" /></item>
+            <item label="music   W+3"><action name="GoToDesktop" to="3" /></item>
+            <item label="misc    W+4"><action name="GoToDesktop" to="4" /></item>
+          </menu>
+          <item label="Screenshot Region"><action name="Execute" command="${tsuiSend "screenshot region"}" /></item>
+          <item label="Lock Screen"><action name="Execute" command="pkill -USR1 -x tsui" /></item>
+          <item label="Reconfigure"><action name="Reconfigure" /></item>
+          <item label="Exit"><action name="Exit" /></item>
+        </menu>
+      </openbox_menu>
+    '';
+
+    # Window Maker / NeXTSTEP color scheme for Dolphin and Qt6/KDE apps.
+    xdg.dataFile."color-schemes/WindowMaker.colors".text = ''
+      [General]
+      ColorScheme=WindowMaker
+      Name=Window Maker
+
+      [Colors:View]
+      BackgroundNormal=181,178,181
+      BackgroundAlternate=174,170,174
+      ForegroundNormal=0,0,0
+      ForegroundInactive=74,74,74
+      ForegroundLink=30,60,140
+      ForegroundVisited=90,40,90
+      DecorationFocus=82,82,82
+      DecorationHover=82,82,82
+
+      [Colors:Window]
+      BackgroundNormal=174,170,174
+      BackgroundAlternate=154,150,154
+      ForegroundNormal=0,0,0
+      ForegroundInactive=74,74,74
+      DecorationFocus=82,82,82
+      DecorationHover=82,82,82
+
+      [Colors:Button]
+      BackgroundNormal=174,170,174
+      BackgroundAlternate=154,150,154
+      ForegroundNormal=0,0,0
+      ForegroundInactive=74,74,74
+      DecorationFocus=82,82,82
+      DecorationHover=82,82,82
+
+      [Colors:Selection]
+      BackgroundNormal=255,255,255
+      BackgroundAlternate=255,255,255
+      ForegroundNormal=0,0,0
+      ForegroundInactive=74,74,74
+
+      [Colors:Header]
+      BackgroundNormal=82,82,82
+      BackgroundAlternate=96,96,96
+      ForegroundNormal=255,255,255
+      ForegroundInactive=210,210,210
+
+      [Colors:Tooltip]
+      BackgroundNormal=255,255,255
+      BackgroundAlternate=223,223,223
+      ForegroundNormal=0,0,0
+      ForegroundInactive=74,74,74
+
+      [WM]
+      activeBackground=82,82,82
+      activeForeground=255,255,255
+      inactiveBackground=174,170,174
+      inactiveForeground=0,0,0
+    '';
+
+    xdg.configFile."labwc/autostart" = {
+      executable = true;
+      text = ''
+        dbus-update-activation-environment --systemd WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP BROWSER >/dev/null 2>&1
+        systemctl --user start labwc-session.target >/dev/null 2>&1 &
+        wlr-randr --output eDP-1 --mode 1920x1200@165.004 --pos 0,0 --output HDMI-A-1 --mode 2560x1440@90.002998 --pos 1920,0 >/dev/null 2>&1 &
+        wl-paste --type text --watch cliphist store >/dev/null 2>&1 &
+        /run/current-system/sw/libexec/polkit-kde-authentication-agent-1 >/dev/null 2>&1 &
+      '';
+    };
+
+    xdg.configFile."labwc/rc.xml".text = let
+      tsuiSend = cmd: "python3 -c 'import os,socket;s=socket.socket(socket.AF_UNIX);s.connect(os.path.join(os.environ.get(&quot;XDG_RUNTIME_DIR&quot;,f&quot;/run/user/{os.getuid()}&quot;),&quot;tsui.sock&quot;));s.sendall(b&quot;${cmd}\\n&quot;)'";
+    in ''
+      <?xml version="1.0"?>
+      <labwc_config>
+        <theme>
+          <dropShadows>no</dropShadows>
+          <font place="ActiveWindow">
+            <name>Liberation Mono</name>
+            <size>9</size>
+          </font>
+          <font place="InactiveWindow">
+            <name>Liberation Mono</name>
+            <size>9</size>
+          </font>
+          <font place="MenuHeader">
+            <name>Liberation Mono</name>
+            <size>9</size>
+          </font>
+          <font place="MenuItem">
+            <name>Liberation Mono</name>
+            <size>9</size>
+          </font>
+        </theme>
+        <desktops>
+          <number>4</number>
+        </desktops>
+        <tablet mapToOutput="HDMI-A-1" />
+        <libinput>
+          <device category="default">
+            <accelProfile>flat</accelProfile>
+          </device>
+        </libinput>
+        <mouse>
+          <default />
+          <context name="Desktop">
+            <mousebind button="Right" action="Press">
+              <action name="ShowMenu" menu="root-menu" />
+            </mousebind>
+            <mousebind button="Middle" action="Press">
+              <action name="ShowMenu" menu="client-list-combined-menu" />
+            </mousebind>
+          </context>
+        </mouse>
+        <keyboard>
+          <default />
+          <keybind key="Super_L">
+            <action name="Execute" command="${tsuiSend "menu"}" />
+          </keybind>
+          <keybind key="W-space">
+            <action name="Execute" command="${tsuiSend "menu"}" />
+          </keybind>
+          <keybind key="W-Return">
+            <action name="Execute" command="kitty" />
+          </keybind>
+          <keybind key="W-S-q">
+            <action name="Exit" />
+          </keybind>
+          <keybind key="A-Tab">
+            <action name="Execute" command="pkill -USR2 -x tsui" />
+          </keybind>
+          <keybind key="W-l">
+            <action name="Execute" command="pkill -USR1 -x tsui" />
+          </keybind>
+          <keybind key="Print">
+            <action name="Execute" command="${tsuiSend "screenshot region"}" />
+          </keybind>
+          <keybind key="S-Print">
+            <action name="Execute" command="${tsuiSend "screenshot full"}" />
+          </keybind>
+          <keybind key="XF86AudioRaiseVolume">
+            <action name="Execute" command="${tsuiSend "volume up"}" />
+          </keybind>
+          <keybind key="XF86AudioLowerVolume">
+            <action name="Execute" command="${tsuiSend "volume down"}" />
+          </keybind>
+          <keybind key="XF86AudioMute">
+            <action name="Execute" command="${tsuiSend "volume mute"}" />
+          </keybind>
+          <keybind key="XF86MonBrightnessUp">
+            <action name="Execute" command="${tsuiSend "brightness up"}" />
+          </keybind>
+          <keybind key="XF86MonBrightnessDown">
+            <action name="Execute" command="${tsuiSend "brightness down"}" />
+          </keybind>
+          <keybind key="XF86AudioPlay">
+            <action name="Execute" command="playerctl play-pause" />
+          </keybind>
+          <keybind key="XF86AudioNext">
+            <action name="Execute" command="playerctl next" />
+          </keybind>
+          <keybind key="XF86AudioPrev">
+            <action name="Execute" command="playerctl previous" />
+          </keybind>
+          <keybind key="XF86Launch1">
+            <action name="Execute" command="sh -c 'pkill -f &quot;[k]itty --class cupula-central&quot; || exec kitty --class cupula-central --title Helm -o hide_window_decorations=yes -o background=#191724 -o background_opacity=0.80 -o background_blur=1 -o window_padding_width=0 -o remember_window_size=no -o initial_window_width=132c -o initial_window_height=38c /home/shwki/.local/bin/cup'" />
+          </keybind>
+          <keybind key="W-Left">
+            <action name="SnapToEdge" direction="left" />
+          </keybind>
+          <keybind key="W-Right">
+            <action name="SnapToEdge" direction="right" />
+          </keybind>
+          <keybind key="W-Up">
+            <action name="ToggleMaximize" />
+          </keybind>
+          <keybind key="W-Down">
+            <action name="Iconify" />
+          </keybind>
+          <keybind key="W-1">
+            <action name="GoToDesktop" to="1" />
+          </keybind>
+          <keybind key="W-2">
+            <action name="GoToDesktop" to="2" />
+          </keybind>
+          <keybind key="W-3">
+            <action name="GoToDesktop" to="3" />
+          </keybind>
+          <keybind key="W-4">
+            <action name="GoToDesktop" to="4" />
+          </keybind>
+          <keybind key="C-A-Left">
+            <action name="GoToDesktop" to="left" wrap="yes" />
+          </keybind>
+          <keybind key="C-A-Right">
+            <action name="GoToDesktop" to="right" wrap="yes" />
+          </keybind>
+        </keyboard>
+      </labwc_config>
+    '';
 
     # --- Config fixes ---
     xdg.configFile."mimeapps.list".force = true;
