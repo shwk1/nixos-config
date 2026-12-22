@@ -63,6 +63,8 @@ in
   services.displayManager.defaultSession = lib.mkForce "plasma";
   # Labwc in parallel with Plasma for Tsui validation (SDDM offers both).
   programs.labwc.enable = true;
+  # tsui session (Plasma stays the default).
+  programs.tsui.enable = true;
 
   # KDE Connect disabled at startup (enable if phone integration is needed).
   programs.kdeconnect.enable = false;

@@ -79,6 +79,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # tsui: NeXTSTEP-style Wayland compositor (own project, private repo).
+    tsui = {
+      url = "git+file:///home/shwki/Documents/tsui?ref=main";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # Claude Desktop for Linux (official .deb repackaged with FHS + Cowork support).
     # Bumped 2026-12-21: 19.28495.1 -> 19.39161.7.
     claude-desktop = {
@@ -107,6 +113,7 @@
 
         inputs.stylix.nixosModules.stylix
         inputs.rogd.nixosModules.default
+        inputs.tsui.nixosModules.default
 
         home-manager.nixosModules.home-manager
         {
