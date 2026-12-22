@@ -201,6 +201,17 @@
     };
 
 
+    # Orca links its CLI as ~/.local/bin/orca-ide, which shadows the GUI binary of the
+    # same name in PATH, so the launcher needs an absolute Exec.
+    xdg.dataFile."applications/orca-ide.desktop".source =
+      let
+        orca = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.orca;
+      in
+      pkgs.runCommand "orca-ide.desktop" { } ''
+        substitute ${orca}/share/applications/orca-ide.desktop $out \
+          --replace-fail "Exec=orca-ide" "Exec=${orca}/bin/orca-ide"
+      '';
+
     xdg.configFile."xdg-terminals.list".text = ''
       kitty.desktop
     '';

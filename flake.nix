@@ -52,10 +52,9 @@
     };
 
     # Pinned for the same reason, and this one ships a proprietary binary.
-    # Bumped 2026-12-15: app 2.41.1, ide 2.10.0, cli 1.5.31 (matches the
-    # self-updated ~/.local/bin/agy 1.5.31).
+    # Bumped 2026-12-18: app 2.42.0, ide 2.10.0, cli 1.6.0.
     antigravity = {
-      url = "github:jacopone/antigravity-nix/96f41520806a8032ee290ad4fecc20b63d389c2b";
+      url = "github:jacopone/antigravity-nix/052550d077a537af5e9380817d3e2ce2eb2be9d5";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -81,8 +80,17 @@
     };
 
     # Claude Desktop for Linux (official .deb repackaged with FHS + Cowork support).
+    # Bumped 2026-12-21: 19.28495.1 -> 19.39161.7.
     claude-desktop = {
-      url = "git+https://github.com/aaddrick/claude-desktop-debian?rev=3acaced19dadb2b2dd745abb4ecee801da3634ba";
+      url = "git+https://github.com/aaddrick/claude-desktop-debian?rev=d5637719c1f04081ced3c77f861ada4f01e90d06";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    # Orca (stablyai/orca) and Claude Code via numtide/llm-agents.nix. Pinned
+    # because they ship upstream prebuilt binaries; bump is a deliberate rev edit.
+    # Pinned 2026-12-21: claude-code 2.1.354, orca 1.4.317 (binary: orca-ide).
+    llm-agents = {
+      url = "github:numtide/llm-agents.nix/7d5bc99b10c70416faeb2003124c8c4defaee5f2";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

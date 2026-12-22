@@ -84,11 +84,30 @@
           --add-flags "--disable-gpu"
       '';
     }) # Kenku FM: forced --disable-gpu.
-    inputs.antigravity.packages.${pkgs.stdenv.hostPlatform.system}.google-antigravity
+    # shortcut: upstream antigravity-nix (052550d) hardcodes binaryRelPath = "antigravity"
+    # in pkgs/package.nix, but Antigravity App 2.42.0 renamed the binary to "antigravity-app".
+    # Remove this override once jacopone/antigravity-nix fixes binaryRelPath upstream.
+    (inputs.antigravity.packages.${pkgs.stdenv.hostPlatform.system}.google-antigravity.override {
+      writeShellScript = name: text:
+        let
+          oldBin = "/lib/google-antigravity2/antigravity ";
+          newBin = "/lib/google-antigravity2/antigravity-app ";
+          patched =
+            if name == "google-antigravity2-wrapper" then
+              pkgs.lib.warnIf (!(pkgs.lib.hasInfix oldBin text))
+                "modules/packages.nix: google-antigravity override is no longer needed and can be removed."
+                (builtins.replaceStrings [ oldBin ] [ newBin ] text)
+            else
+              text;
+        in
+        pkgs.writeShellScript name patched;
+    })
     inputs.antigravity.packages.${pkgs.stdenv.hostPlatform.system}.google-antigravity-cli
     inputs.antigravity.packages.${pkgs.stdenv.hostPlatform.system}.google-antigravity-ide
-    claude-code
+    # llm-agents tracks 2.1.354+ (needed for Opus/Sonnet 5.6); nixpkgs is still at 2.1.347.
+    inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-code
     inputs.claude-desktop.packages.${pkgs.stdenv.hostPlatform.system}.claude-desktop-fhs
+    inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.orca # stablyai/orca (binario: orca-ide)
     # --- Gaming ---
     (prismlauncher.override {
       jdks = [
