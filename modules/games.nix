@@ -54,7 +54,8 @@ in
 
   programs.gamescope = {
     enable = true;
-    capSysNice = true;
+    # The wrapper that gives it CAP_SYS_NICE fails inside Steam's sandbox.
+    capSysNice = false;
   };
 
   programs.gamemode = {
