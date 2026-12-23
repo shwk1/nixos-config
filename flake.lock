@@ -673,8 +673,8 @@
         "plasma-panel-colorizer": "plasma-panel-colorizer",
         "rogd": "rogd",
         "rust-overlay": "rust-overlay",
+        "shikiri": "shikiri",
         "stylix": "stylix",
-        "tsui": "tsui",
         "zen-browser": "zen-browser"
       }
     },
@@ -696,6 +696,27 @@
         "owner": "oxalica",
         "repo": "rust-overlay",
         "type": "github"
+      }
+    },
+    "shikiri": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798044978,
+        "narHash": "sha256-0wgudcuNBGKqOPCq22q0a7EKpD/2KXNaJsKzFLDlOls=",
+        "ref": "main",
+        "rev": "11a47f40578b825eb830ecd233a8854eebe2c8f3",
+        "revCount": 44,
+        "type": "git",
+        "url": "file:///home/shwki/Documents/tsui"
+      },
+      "original": {
+        "ref": "main",
+        "type": "git",
+        "url": "file:///home/shwki/Documents/tsui"
       }
     },
     "stylix": {
@@ -854,27 +875,6 @@
         "owner": "tinted-theming",
         "repo": "base16-zed",
         "type": "github"
-      }
-    },
-    "tsui": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1798044628,
-        "narHash": "sha256-id3D5GcptbIPjEC3Dbfw+Cv5j0rGCzwO1QxX051qLFM=",
-        "ref": "main",
-        "rev": "5babf06d8cfb206d875b9577c676ec8b93781f18",
-        "revCount": 43,
-        "type": "git",
-        "url": "file:///home/shwki/Documents/tsui"
-      },
-      "original": {
-        "ref": "main",
-        "type": "git",
-        "url": "file:///home/shwki/Documents/tsui"
       }
     },
     "uv2nix": {

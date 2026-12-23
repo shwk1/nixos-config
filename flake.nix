@@ -79,8 +79,8 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # tsui: NeXTSTEP-style Wayland compositor (own project, private repo).
-    tsui = {
+    # shikiri (formerly tsui): NeXTSTEP-style Wayland compositor (own project, private repo).
+    shikiri = {
       url = "git+file:///home/shwki/Documents/tsui?ref=main";
       inputs.nixpkgs.follows = "nixpkgs";
     };
@@ -113,7 +113,7 @@
 
         inputs.stylix.nixosModules.stylix
         inputs.rogd.nixosModules.default
-        inputs.tsui.nixosModules.default
+        inputs.shikiri.nixosModules.default
 
         home-manager.nixosModules.home-manager
         {
