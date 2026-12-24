@@ -66,7 +66,15 @@
     peazip
     notepad-next
     qview
-    sioyek
+    # Its OpenGL 3.3 context fails on Wayland with Qt 6.12 and NVIDIA, so no window opens.
+    (symlinkJoin {
+      name = "sioyek";
+      paths = [ sioyek ];
+      nativeBuildInputs = [ makeWrapper ];
+      postBuild = ''
+        wrapProgram $out/bin/sioyek --set QT_QPA_PLATFORM xcb
+      '';
+    })
     heroic
     pear-desktop
     obs-studio
