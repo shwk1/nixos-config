@@ -65,6 +65,12 @@ in
   programs.labwc.enable = true;
   # shikiri session (Plasma stays the default).
   programs.shikiri.enable = true;
+  # Plasma starts its polkit agent itself; shikiri needs it for password prompts.
+  systemd.user.services.plasma-polkit-agent = {
+    overrideStrategy = "asDropin";
+    enableDefaultPath = false; # keep the PATH of the session, also in Plasma
+    wantedBy = [ "shikiri-session.target" ];
+  };
 
   # KDE Connect disabled at startup (enable if phone integration is needed).
   programs.kdeconnect.enable = false;
