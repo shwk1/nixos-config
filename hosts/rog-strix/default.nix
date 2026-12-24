@@ -123,6 +123,14 @@
     useTmpfs = true;
     tmpfsSize = "50%";
   };
+  # Without this, switching to a generation without this /tmp unmounts it. D-Bus
+  # needs /tmp, stops with it, and takes the desktop session down.
+  systemd.packages = [
+    (pkgs.writeTextDir "etc/systemd/system/tmp.mount.d/keep.conf" ''
+      [Unit]
+      X-StopOnRemoval=false
+    '')
+  ];
 
   # --- Ananicy (priority tuning for games and desktop) ---
   services.ananicy = {
