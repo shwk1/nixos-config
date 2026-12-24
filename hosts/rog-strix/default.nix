@@ -125,6 +125,9 @@
   };
   # Without this, switching to a generation without this /tmp unmounts it. D-Bus
   # needs /tmp, stops with it, and takes the desktop session down.
+  # WARNING: any change to this block restarts tmp.mount and causes just that.
+  # Apply it with `nh os boot` and reboot, never with `switch` (2026-12-24: the
+  # session froze and /boot was damaged by the forced power-off).
   systemd.packages = [
     (pkgs.writeTextDir "etc/systemd/system/tmp.mount.d/keep.conf" ''
       [Unit]
