@@ -705,11 +705,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798121473,
-        "narHash": "sha256-ucMWDB5qika/dzLrgE2nkP3wzXK7CgCoA+cGsMpKgKw=",
+        "lastModified": 1798124982,
+        "narHash": "sha256-BSj1ivGLuXit1HY3WKrX/pXzwjABznclkFxvgq3Db74=",
         "ref": "main",
-        "rev": "cbb574f6c7914b03af571426f6a824da6ba14f61",
-        "revCount": 60,
+        "rev": "27e6ae8f09316ddb5e60c48884b1e06d4766b181",
+        "revCount": 61,
         "type": "git",
         "url": "file:///home/shwki/Documents/tsui"
       },
