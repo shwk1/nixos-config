@@ -141,9 +141,8 @@ pkgs.testers.runNixOSTest {
         return out
 
     def no_kde(when):
-        found = machine.execute("ps -u alice -o args= | grep -E 'kded6|portal-kde|portal-wlr|xsettingsd|polkit-kde' | grep -v grep")[1]
-        machine.log(f"KDE after {when}: {found!r}")
-        assert "kded6" not in found and "portal-" not in found, found
+        found = machine.execute("ps -u alice -o args= | grep -E '[k]ded6|[p]ortal-kde|[p]ortal-wlr|[x]settingsd|[p]olkit-kde'")[1]
+        assert not found, f"after {when}: {found}"
 
     machine.wait_until_succeeds(user("systemctl --user is-active shikiri-session.target"), timeout=120)
     machine.sleep(5)

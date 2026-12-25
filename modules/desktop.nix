@@ -65,11 +65,18 @@ in
   programs.labwc.enable = true;
   # shikiri session (Plasma stays the default).
   programs.shikiri.enable = true;
-  # Plasma starts its polkit agent itself; shikiri needs it for password prompts.
-  systemd.user.services.plasma-polkit-agent = {
-    overrideStrategy = "asDropin";
-    enableDefaultPath = false; # keep the PATH of the session, also in Plasma
+  # Asks for administrator passwords in shikiri; Plasma starts its own agent. shikiri knows the
+  # prompts by the name of this unit and of the program, see its src/prompts.rs.
+  systemd.user.services.shikiri-polkit-agent = {
+    description = "Polkit agent of the shikiri session";
     wantedBy = [ "shikiri-session.target" ];
+    partOf = [ "graphical-session.target" ];
+    serviceConfig = {
+      ExecStart = lib.getExe' pkgs.lxqt.lxqt-policykit "lxqt-policykit-agent";
+      Restart = "on-failure";
+      # Plasma may leave them behind; the agent would load the theme of KDE.
+      UnsetEnvironment = "QT_QPA_PLATFORMTHEME QT_STYLE_OVERRIDE";
+    };
   };
 
   # KDE Connect disabled at startup (enable if phone integration is needed).
