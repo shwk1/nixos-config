@@ -62,7 +62,7 @@
     # Keeps its own nixpkgs lock so uv2nix/pnpm-deps and runtime tools stay on
     # the upstream-tested channel.
     hermes-agent = {
-      url = "github:NousResearch/hermes-agent";
+      url = "github:NousResearch/hermes-agent/f79e026305a68036f68ca174cef9ed5577ac376c";
       inputs.home-manager.follows = "home-manager";
     };
 
