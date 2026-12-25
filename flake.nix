@@ -142,18 +142,19 @@
       ];
     };
 
-    # Boot a VM; run them after an update of nixpkgs. The second one shows that the fix is still needed.
+    # Each boots a VM; run them after an update of nixpkgs.
     checks.x86_64-linux =
       let
-        gtkModuleTest = fixed: import ./tests/gtk-module-unload.nix {
+        test = file: args: import file ({
           pkgs = nixpkgs.legacyPackages.x86_64-linux;
           shikiri = inputs.shikiri.nixosModules.default;
-          inherit fixed;
-        };
+        } // args);
       in
       {
-        gtk-module-unload = gtkModuleTest true;
-        gtk-module-unload-unfixed = gtkModuleTest false;
+        gtk-module-unload = test ./tests/gtk-module-unload.nix { };
+        # Shows that the fix is still needed.
+        gtk-module-unload-unfixed = test ./tests/gtk-module-unload.nix { fixed = false; };
+        shikiri-portal = test ./tests/shikiri-portal.nix { };
       };
   };
 }
