@@ -56,6 +56,7 @@
     grim
     slurp
     wl-clipboard
+    (tesseract.override { enableLanguages = [ "eng" "spa" ]; }) # Yuki reads the text on the screen
     networkmanagerapplet
     pywal
     obsidian
