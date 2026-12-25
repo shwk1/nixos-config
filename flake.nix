@@ -141,5 +141,19 @@
         inputs.nix-index-database.nixosModules.nix-index
       ];
     };
+
+    # Boot a VM; run them after an update of nixpkgs. The second one shows that the fix is still needed.
+    checks.x86_64-linux =
+      let
+        gtkModuleTest = fixed: import ./tests/gtk-module-unload.nix {
+          pkgs = nixpkgs.legacyPackages.x86_64-linux;
+          shikiri = inputs.shikiri.nixosModules.default;
+          inherit fixed;
+        };
+      in
+      {
+        gtk-module-unload = gtkModuleTest true;
+        gtk-module-unload-unfixed = gtkModuleTest false;
+      };
   };
 }
