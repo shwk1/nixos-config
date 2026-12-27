@@ -53,6 +53,11 @@ in
   };
 
   programs.gamescope = {
+    # Stops early buffer release on pointer warps (upstream PR 2620); drop once nixpkgs has gamescope >= 3.17.4.
+    package = pkgs.gamescope.overrideAttrs (_: prev: {
+      version = "3.17.4";
+      src = prev.src.override { hash = "sha256-mdW1r8axYUV5w8s7ylVIdu/aPxE6+o99KKgdNxqp4o8="; };
+    });
     enable = true;
     # The wrapper that gives it CAP_SYS_NICE fails inside Steam's sandbox.
     capSysNice = false;
