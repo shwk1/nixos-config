@@ -63,15 +63,7 @@ in
     capSysNice = false;
   };
 
-  programs.gamemode = {
-    enable = true;
-    settings = {
-      custom = {
-        start = "${pkgs.kdePackages.kconfig}/bin/kwriteconfig6 --file kwinrc --group ModifierOnlyShortcuts --key Meta \"\" && ${pkgs.qt6.qttools}/bin/qdbus6 org.kde.KWin /KWin reconfigure";
-        end = "${pkgs.kdePackages.kconfig}/bin/kwriteconfig6 --file kwinrc --group ModifierOnlyShortcuts --key Meta \"org.kde.plasmashell,/PlasmaShell,org.kde.PlasmaShell,activateLauncherMenu\" && ${pkgs.qt6.qttools}/bin/qdbus6 org.kde.KWin /KWin reconfigure";
-      };
-    };
-  };
+  programs.gamemode.enable = true;
 
   services.ratbagd.enable = true;
 
