@@ -118,12 +118,6 @@ in
         "org.freedesktop.impl.portal.ScreenCast" = [ "wlr" ];
         "org.freedesktop.impl.portal.Screenshot" = [ "wlr" ];
       };
-      shikiri = {
-        default = [ "gtk" ];
-        # Refuses at once. The wlr portal fails to start there: shikiri lets only programs that it
-        # starts itself capture the screen (its issue #90).
-        "org.freedesktop.impl.portal.ScreenCast" = [ "none" ];
-      };
     };
   };
 

@@ -1,4 +1,5 @@
-# The desktop portal in the shikiri session: GTK, without starting anything of KDE.
+# The desktop portal in the shikiri session: GTK, without starting anything of KDE, and shikiri's own
+# one for the screen, which asks before each share.
 # Run: nix build .#checks.x86_64-linux.shikiri-portal -L
 { pkgs, shikiri }:
 let
@@ -55,11 +56,33 @@ let
     bus = dbus.SessionBus()
     o = bus.get_object("org.freedesktop.portal.Desktop", "/org/freedesktop/portal/desktop")
     def iface(n): return dbus.Interface(o, "org.freedesktop.portal." + n)
+    loop = GLib.MainLoop()
+    answers = []
+    def answered(response, results):
+        answers.append((int(response), results))
+        loop.quit()
+    def ask(method, *args):
+        """Calls a method that answers later, when the user has."""
+        method(*args)
+        loop.run()
+        return answers.pop()
     what = sys.argv[1]
     start = time.time()
     try:
         if what == "screencast":
-            iface("ScreenCast").CreateSession({"session_handle_token": "a"})
+            bus.add_signal_receiver(answered, "Response", "org.freedesktop.portal.Request")
+            cast = iface("ScreenCast")
+            none = dbus.Dictionary({}, signature="sv")
+            _, created = ask(cast.CreateSession, {"session_handle_token": "a"})
+            session = dbus.ObjectPath(created["session_handle"])
+            response, _ = ask(cast.SelectSources, session, none)
+            if response == 0:
+                response, started = ask(cast.Start, session, "", none)
+            if response != 0:
+                print("refused screencast by the user", response)
+                sys.exit()
+            print("shared", len(started["streams"]), flush=True)
+            time.sleep(10)
         elif what == "screenshot":
             iface("Screenshot").Screenshot("", dbus.Dictionary({}, signature="sv"))
         elif what == "settings":
@@ -141,8 +164,10 @@ pkgs.testers.runNixOSTest {
         return out
 
     def no_kde(when):
-        found = machine.execute("ps -u alice -o args= | grep -E '[k]ded6|[p]ortal-kde|[p]ortal-wlr|[x]settingsd|[p]olkit-kde'")[1]
+        found = machine.execute("ps -u alice -o args= | grep -E '[k]ded6|[p]ortal-kde|[x]settingsd|[p]olkit-kde'")[1]
         assert not found, f"after {when}: {found}"
+        # Only the one that shikiri starts itself.
+        machine.fail("ps -u alice -o args= | grep '[p]ortal-wlr' | grep -v '/share/shikiri/portal.ini'")
 
     machine.wait_until_succeeds(user("systemctl --user is-active shikiri-session.target"), timeout=120)
     machine.sleep(5)
@@ -155,16 +180,18 @@ pkgs.testers.runNixOSTest {
         machine.screenshot("notification")
         no_kde("settings, links and notifications")
 
-    with subtest("sharing the screen is refused at once"):
-        for what in ("screencast", "screenshot"):
-            out = portal(what)
-            assert f"refused {what}" in out and "quickly" in out, out
-        run("electron-screen", "-E ASK=screen electron ${electronApp}/main.js")
-        machine.wait_until_succeeds("journalctl -b -t electron | grep -E 'electron (refused|sources 0)'", timeout=60)
-        no_kde("screen sharing")
+    def healthy(when):
+        no_kde(when)
         machine.fail(user("systemctl --user --failed --no-legend | grep ."))
         machine.fail("journalctl -b | grep -i 'portal.*Scheduled restart'")
 
+    with subtest("a screenshot is refused at once"):
+        out = portal("screenshot")
+        assert "refused screenshot" in out and "quickly" in out, out
+        healthy("a screenshot")
+
+    # Within a minute after the login: later, shikiri does not give the keyboard to a chooser of an
+    # Electron program, because its process is not new any more (START_LIFE in its src/activation.rs).
     with subtest("file choosers open"):
         for name, cmd in (
             ("gtk", "-E GTK_USE_PORTAL=1 python3 ${gtkChooser}"),
@@ -186,5 +213,55 @@ pkgs.testers.runNixOSTest {
             machine.wait_until_succeeds(f"journalctl -b -o cat --since -20s | grep -x '{chose}'", timeout=15)
             machine.sleep(1)
         machine.succeed(user("systemctl --user is-active xdg-desktop-portal-gtk"))
+        # The GTK program crashes at its end, after it got the file.
+        machine.succeed(user("systemctl --user reset-failed chooser-gtk"))
+
+    def printed(unit):
+        return machine.succeed(f"journalctl -b -o cat _SYSTEMD_USER_UNIT={unit}.service")
+
+    def shared():
+        return '"Video/Source"' in machine.succeed(user("pw-dump"))
+
+    def question(program, unit):
+        """Waits for the question. Nothing is shared and nothing is answered while it is open."""
+        machine.wait_until_succeeds("pgrep -u alice -x fuzzel", timeout=30)
+        words = machine.succeed("tr '\\0' '\\n' < /proc/$(pgrep -u alice -x fuzzel)/cmdline")
+        assert f'--mesg=Share screen — "{program}" asks to view a display.' in words, words
+        machine.sleep(5)
+        machine.screenshot(f"question-{unit}")
+        machine.succeed("pgrep -u alice -x fuzzel")
+        out = printed(unit)
+        assert not any(word in out for word in ("shared", "refused", "sources")), out
+        assert not shared()
+
+    def answer(*keys):
+        for key in keys:
+            machine.send_key(key)
+        machine.wait_until_fails("pgrep -u alice -x fuzzel", timeout=10)
+
+    with subtest("sharing the screen asks, and only a yes shares"):
+        # Return alone is a no, too.
+        for unit, keys, wanted in (
+            ("share-esc", ["esc"], "refused screencast by the user 1"),
+            ("share-ret", ["ret"], "refused screencast by the user 1"),
+            ("share-yes", ["down", "ret"], "shared 1"),
+        ):
+            run(unit, "python3 ${portal} screencast")
+            question("python${pkgs.python3.pythonVersion}", unit)
+            answer(*keys)
+            machine.wait_until_succeeds(f"journalctl -b -o cat _SYSTEMD_USER_UNIT={unit}.service | grep -x '{wanted}'", timeout=10)
+            assert shared() == (wanted == "shared 1"), unit
+        # It ends with the program.
+        machine.wait_until_succeeds("journalctl -b -o cat _SYSTEMD_USER_UNIT=share-yes.service | grep -x 'ok screencast'", timeout=20)
+        machine.sleep(2)
+        assert not shared()
+
+    with subtest("a program made with Electron is asked, too"):
+        run("electron-screen", "-E ASK=screen electron ${electronApp}/main.js")
+        question("electron", "electron-screen")
+        answer("esc")
+        machine.wait_until_succeeds("journalctl -b -t electron | grep -E 'electron (refused|sources 0)'", timeout=60)
+        assert not shared()
+        healthy("screen sharing")
   '';
 }
