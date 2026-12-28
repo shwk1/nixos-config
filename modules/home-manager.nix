@@ -122,17 +122,31 @@
     # --- Terminal (NeXT: dark ink on light grey paper) ---
     programs.kitty = {
       enable = true;
+      # mkForce: Stylix would set its monospace font here.
+      font = lib.mkForce {
+        package = pkgs.nerd-fonts.iosevka-term;
+        name = "IosevkaTerm Nerd Font";
+        size = 12.5;
+      };
       settings = {
         background_blur = 0;
         dynamic_background_opacity = "no";
         confirm_os_window_close = 0;
-        font_family = "DepartureMono Nerd Font";
+        # On "auto" Kitty picks SemiBold for bold text.
+        bold_font = "postscript_name=IosevkaTermNF-Bold";
+        bold_italic_font = "postscript_name=IosevkaTermNF-BoldItalic";
         cursor_shape = "block";
         cursor_blink_interval = "0.5";
         window_padding_width = 6;
       };
       # Override the Stylix palette; all but color15 (white, for dark badges) are at least 4.5:1 on the background.
       extraConfig = lib.mkAfter ''
+        # ss15: letters like IBM Plex Mono. Kitty needs one line per face, by PostScript name.
+        font_features IosevkaTermNF +ss15
+        font_features IosevkaTermNF-Bold +ss15
+        font_features IosevkaTermNF-Italic +ss15
+        font_features IosevkaTermNF-BoldItalic +ss15
+
         background #dfdfdf
         foreground #000000
         cursor #000000

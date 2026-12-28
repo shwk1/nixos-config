@@ -51,7 +51,7 @@
         pointSize = 10;
       };
       fixedWidth = {
-        family = "DepartureMono Nerd Font";
+        family = "IBM Plex Mono";
         pointSize = 10;
       };
       small = {

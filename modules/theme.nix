@@ -43,8 +43,8 @@
 
     fonts = {
       monospace = {
-        package = pkgs.nerd-fonts.departure-mono;
-        name = "DepartureMono Nerd Font";
+        package = pkgs.ibm-plex.mono;
+        name = "IBM Plex Mono";
       };
       serif = {
         package = pkgs.ibm-plex.serif;

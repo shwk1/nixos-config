@@ -41,6 +41,9 @@ in
     };
   };
 
+  # The SDDM theme and the panel clock ask for DepartureMono by name.
+  fonts.packages = [ pkgs.nerd-fonts.departure-mono ];
+
   # Expose only /home/shwki/Pictures/Wallpapers read-only to SDDM without
   # loosening /home/shwki (0700) or isolating display-manager in a mount ns.
   systemd.mounts = [

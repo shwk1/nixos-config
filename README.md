@@ -14,7 +14,7 @@ Mi configuración de NixOS (Flakes + Home Manager) para un portátil ASUS ROG St
 | Arranque | GRUB con tema propio ([`grub-neo-win98`](modules/grub-neo-win98)) |
 | Login | SDDM con tema Qt6 propio ([`sddm-neo-win98`](modules/sddm-neo-win98)) |
 | Escritorio | KDE Plasma 6 en Wayland (`plasma-manager`) y menú de inicio propio ([`plasma-startmenu-win98`](modules/plasma-startmenu-win98)) |
-| Estética | Neo-Win98 claro y oscuro: Stylix, Klassy, iconos SE98, IBM Plex y DepartureMono Nerd Font |
+| Estética | Neo-Win98 claro y oscuro: Stylix, Klassy, iconos SE98, IBM Plex, Iosevka Term (Kitty), DepartureMono Nerd Font |
 | Terminal y shell | Kitty, Zsh y Starship |
 | Navegador | Zen Browser |
 | Editores | Neovim, VS Code y Antigravity IDE |
