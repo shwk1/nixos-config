@@ -119,7 +119,7 @@
     };
 
 
-    # --- Terminal (Window Maker / NeXTSTEP matte silver — matches st + ncmpcpp rice) ---
+    # --- Terminal (NeXT: dark ink on light grey paper) ---
     programs.kitty = {
       enable = true;
       settings = {
@@ -131,31 +131,31 @@
         cursor_blink_interval = "0.5";
         window_padding_width = 6;
       };
-      # Override Stylix so Kitty renders as matte silver #b5b5b5 with crisp black ink.
+      # Override the Stylix palette; all but color15 (white, for dark badges) are at least 4.5:1 on the background.
       extraConfig = lib.mkAfter ''
-        background #b5b5b5
+        background #dfdfdf
         foreground #000000
         cursor #000000
-        cursor_text_color #b5b5b5
+        cursor_text_color #dfdfdf
         selection_background #525252
         selection_foreground #ffffff
 
-        # High-contrast 16-color palette tuned for matte silver #b5b5b5
+        # High-contrast 16-color palette tuned for #dfdfdf
         color0  #000000
-        color1  #8b1a1a
-        color2  #1a5c1a
-        color3  #7a4f00
-        color4  #1a2f8b
-        color5  #6b1a6b
-        color6  #0f5c5c
+        color1  #8c1d18
+        color2  #1b5e20
+        color3  #6e4b00
+        color4  #26426e
+        color5  #5e2a6e
+        color6  #145a63
         color7  #4a4a4a
         color8  #525252
-        color9  #b02020
-        color10 #237323
-        color11 #966200
-        color12 #2544b8
-        color13 #8a248a
-        color14 #167575
+        color9  #a32620
+        color10 #226b2a
+        color11 #7a5200
+        color12 #2d518a
+        color13 #733487
+        color14 #186973
         color15 #ffffff
       '';
     };
@@ -242,8 +242,12 @@
         "type": "builtin",
         "source": "nixos",
         "color": {
-          "1": "38;2;16;132;208",
-          "2": "38;2;0;168;168"
+          "1": "38;2;82;82;82",
+          "2": "38;2;38;66;110",
+          "3": "38;2;82;82;82",
+          "4": "38;2;38;66;110",
+          "5": "38;2;82;82;82",
+          "6": "38;2;38;66;110"
         },
         "padding": {
           "top": 1,
@@ -254,53 +258,53 @@
       "display": {
         "separator": " │ ",
         "color": {
-          "separator": "38;2;128;128;128"
+          "separator": "38;2;82;82;82"
         }
       },
 
       "modules": [
         {
           "type": "title",
-          "format": "{user-name-colored}{at-symbol-colored}{host-name-colored}  \u001b[48;2;0;0;128;38;2;255;255;255;1m NixOS 98 \u001b[0m",
+          "format": "{user-name-colored}{at-symbol-colored}{host-name-colored}  \u001b[48;2;0;0;0;38;2;255;255;255;1m Shikiri \u001b[0m",
           "color": {
-            "user": "bright_white",
-            "at": "38;2;128;128;128",
-            "host": "38;2;16;132;208"
+            "user": "38;2;0;0;0",
+            "at": "38;2;82;82;82",
+            "host": "38;2;38;66;110"
           }
         },
         {
           "type": "custom",
-          "format": "\u001b[38;2;128;128;128m────────────────────────────────────────────────\u001b[0m"
+          "format": "\u001b[38;2;82;82;82m────────────────────────────────────────────────\u001b[0m"
         },
 
-        { "type": "os",       "key": "OS      ", "keyColor": "38;2;16;132;208" },
-        { "type": "host",     "key": "Host    ", "keyColor": "38;2;16;132;208" },
-        { "type": "kernel",   "key": "Kernel  ", "keyColor": "38;2;16;132;208" },
-        { "type": "uptime",   "key": "Uptime  ", "keyColor": "38;2;16;132;208" },
-        { "type": "packages", "key": "Packages", "keyColor": "38;2;16;132;208" },
+        { "type": "os",       "key": "OS      ", "keyColor": "38;2;0;0;0" },
+        { "type": "host",     "key": "Host    ", "keyColor": "38;2;0;0;0" },
+        { "type": "kernel",   "key": "Kernel  ", "keyColor": "38;2;0;0;0" },
+        { "type": "uptime",   "key": "Uptime  ", "keyColor": "38;2;0;0;0" },
+        { "type": "packages", "key": "Packages", "keyColor": "38;2;0;0;0" },
 
         "break",
 
-        { "type": "de",       "key": "Desktop ", "keyColor": "38;2;0;168;168" },
-        { "type": "wm",       "key": "WM      ", "keyColor": "38;2;0;168;168" },
-        { "type": "theme",    "key": "Theme   ", "keyColor": "38;2;0;168;168" },
-        { "type": "icons",    "key": "Icons   ", "keyColor": "38;2;0;168;168" },
-        { "type": "terminal", "key": "Terminal", "keyColor": "38;2;0;168;168" },
-        { "type": "shell",    "key": "Shell   ", "keyColor": "38;2;0;168;168" },
-        { "type": "display",  "key": "Display ", "keyColor": "38;2;0;168;168" },
+        { "type": "de",       "key": "Desktop ", "keyColor": "38;2;38;66;110" },
+        { "type": "wm",       "key": "WM      ", "keyColor": "38;2;38;66;110" },
+        { "type": "theme",    "key": "Theme   ", "keyColor": "38;2;38;66;110" },
+        { "type": "icons",    "key": "Icons   ", "keyColor": "38;2;38;66;110" },
+        { "type": "terminal", "key": "Terminal", "keyColor": "38;2;38;66;110" },
+        { "type": "shell",    "key": "Shell   ", "keyColor": "38;2;38;66;110" },
+        { "type": "display",  "key": "Display ", "keyColor": "38;2;38;66;110" },
 
         "break",
 
-        { "type": "cpu",      "key": "CPU     ", "keyColor": "38;2;192;192;192", "temp": true },
-        { "type": "gpu",      "key": "GPU     ", "keyColor": "38;2;192;192;192", "temp": true },
-        { "type": "memory",   "key": "Memory  ", "keyColor": "38;2;192;192;192", "format": "{used} / {total} ({percentage})" },
-        { "type": "disk",     "key": "Disk Nix", "keyColor": "38;2;192;192;192", "folders": ["/nix"] },
-        { "type": "disk",     "key": "Data    ", "keyColor": "38;2;192;192;192", "folders": ["/mnt/data"] },
-        { "type": "battery",  "key": "Battery ", "keyColor": "38;2;192;192;192" },
+        { "type": "cpu",      "key": "CPU     ", "keyColor": "38;2;74;74;74", "temp": true },
+        { "type": "gpu",      "key": "GPU     ", "keyColor": "38;2;74;74;74", "temp": true },
+        { "type": "memory",   "key": "Memory  ", "keyColor": "38;2;74;74;74", "format": "{used} / {total} ({percentage})" },
+        { "type": "disk",     "key": "Disk Nix", "keyColor": "38;2;74;74;74", "folders": ["/nix"] },
+        { "type": "disk",     "key": "Data    ", "keyColor": "38;2;74;74;74", "folders": ["/mnt/data"] },
+        { "type": "battery",  "key": "Battery ", "keyColor": "38;2;74;74;74" },
 
         {
           "type": "custom",
-          "format": "\u001b[38;2;128;128;128m────────────────────────────────────────────────\u001b[0m"
+          "format": "\u001b[38;2;82;82;82m────────────────────────────────────────────────\u001b[0m"
         },
 
         {
@@ -333,27 +337,27 @@
         add_newline = false;
         format = "$directory$git_branch$git_status$cmd_duration$character";
         directory = {
-          style = "bold #ffffff";
+          style = "bold #000000";
           truncation_length = 3;
           truncation_symbol = ".../";
         };
         git_branch = {
           symbol = "git:";
-          style = "bold #55ffff";
+          style = "bold #145a63";
           format = "[$symbol$branch]($style) ";
         };
         git_status = {
-          style = "bold #ffff55";
+          style = "bold #6e4b00";
           format = "([$all_status$ahead_behind]($style) )";
         };
         cmd_duration = {
           min_time = 2000;
-          style = "#808080";
+          style = "#525252";
           format = "[$duration]($style) ";
         };
         character = {
-          success_symbol = "[>](bold #55ff55) ";
-          error_symbol = "[>](bold #ff5555) ";
+          success_symbol = "[>](bold #1b5e20) ";
+          error_symbol = "[>](bold #8c1d18) ";
         };
       };
     };
