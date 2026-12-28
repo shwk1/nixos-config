@@ -1,8 +1,6 @@
 { config, pkgs, lib, ... }:
 
 let
-  iosevkaAile = pkgs.iosevka-bin.override { variant = "Aile"; };
-
   se98IconsSrc = pkgs.fetchFromGitHub {
     owner = "nestoris";
     repo = "Win98SE";
@@ -339,8 +337,8 @@ let
   win98VesktopCss = ''
     /* Windows 98 Classic theme for Vesktop */
     :root, .theme-dark, .theme-light {
-      --font-primary: "Iosevka Aile", sans-serif !important;
-      --font-display: "Iosevka Aile", sans-serif !important;
+      --font-primary: "IBM Plex Sans", sans-serif !important;
+      --font-display: "IBM Plex Sans", sans-serif !important;
       --background-primary: #ffffff !important;
       --background-secondary: #c0c0c0 !important;
       --background-secondary-alt: #d4d0c8 !important;
@@ -491,10 +489,9 @@ in
     se98Icons
     nixos-icons
     vanilla-dmz
-    iosevkaAile
   ];
 
-  # Declarative GTK theme -> Chicago95 widgets with SE98 icons & Iosevka Aile (Neo-Win98).
+  # Declarative GTK theme -> Chicago95 widgets with SE98 icons & IBM Plex Sans (Neo-Win98).
   gtk = {
     enable = true;
     gtk2.force = true;
@@ -513,7 +510,7 @@ in
       size = 24;
     };
     font = {
-      name = "Iosevka Aile";
+      name = "IBM Plex Sans";
       size = 10;
     };
   };

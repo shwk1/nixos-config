@@ -47,12 +47,12 @@
         name = "DepartureMono Nerd Font";
       };
       serif = {
-        package = pkgs.noto-fonts;
-        name = "Noto Serif";
+        package = pkgs.ibm-plex.serif;
+        name = "IBM Plex Serif";
       };
       sansSerif = {
-        package = pkgs.iosevka-bin.override { variant = "Aile"; };
-        name = "Iosevka Aile";
+        package = pkgs.ibm-plex.sans;
+        name = "IBM Plex Sans";
       };
 
       sizes = {
@@ -63,6 +63,10 @@
       };
     };
   };
+
+  # Japanese fallback; last, so it only serves text the fonts before it lack.
+  fonts.packages = [ pkgs.ibm-plex.sans-jp ];
+  fonts.fontconfig.defaultFonts.sansSerif = lib.mkAfter [ "IBM Plex Sans JP" ];
 
   # Classic MS-DOS / VGA black background + crisp light text for boot & shutdown console.
   console.colors = [

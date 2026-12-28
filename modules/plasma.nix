@@ -47,7 +47,7 @@
 
     fonts = {
       general = {
-        family = "Iosevka Aile";
+        family = "IBM Plex Sans";
         pointSize = 10;
       };
       fixedWidth = {
@@ -55,19 +55,19 @@
         pointSize = 10;
       };
       small = {
-        family = "Iosevka Aile";
+        family = "IBM Plex Sans";
         pointSize = 8;
       };
       toolbar = {
-        family = "Iosevka Aile";
+        family = "IBM Plex Sans";
         pointSize = 10;
       };
       menu = {
-        family = "Iosevka Aile";
+        family = "IBM Plex Sans";
         pointSize = 10;
       };
       windowTitle = {
-        family = "Iosevka Aile";
+        family = "IBM Plex Sans";
         pointSize = 10;
         weight = "bold";
       };
