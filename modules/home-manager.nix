@@ -316,13 +316,13 @@
     # --- Shell & tools ---
     programs.btop = {
       enable = true;
-      package = pkgs.btop.override { cudaSupport = true; };
+      package = pkgs.btop-cuda;
 
       settings = {
         update_ms = 1000; # 1000ms: avoids saturating NVML/GSP during CUDA inference.
-        use_gpu = true;
-        show_gpu = true;
-        gpu_proc_stats = true;
+        shown_boxes = "cpu mem net proc gpu0";
+        show_gpu_info = "Auto";
+        shown_gpus = "nvidia";
       };
     };
 

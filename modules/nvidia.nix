@@ -1,11 +1,7 @@
-{ pkgs, config, ... }:
+{ config, ... }:
 
 {
   services.xserver.videoDrivers = [ "nvidia" ];
-
-  environment.systemPackages = [
-    pkgs.nvtopPackages.full
-  ];
 
   # CUDA commands launched in a user session must ignore the AMD iGPU.
   environment.sessionVariables = {

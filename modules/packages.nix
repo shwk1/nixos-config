@@ -26,7 +26,6 @@
     pciutils
     usbutils
     iotop
-    btop
     lshw
     mold
 
