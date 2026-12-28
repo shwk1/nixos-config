@@ -67,6 +67,8 @@
   # Japanese fallback; last, so it only serves text the fonts before it lack.
   fonts.packages = [ pkgs.ibm-plex.sans-jp ];
   fonts.fontconfig.defaultFonts.sansSerif = lib.mkAfter [ "IBM Plex Sans JP" ];
+  # Kitty takes its fallback glyphs from monospace too; symbol_map would lose bold and show boxes for missing kanji.
+  fonts.fontconfig.defaultFonts.monospace = lib.mkAfter [ "IBM Plex Sans JP" ];
 
   # Classic MS-DOS / VGA black background + crisp light text for boot & shutdown console.
   console.colors = [

@@ -141,11 +141,11 @@
       };
       # Override the Stylix palette; all but color15 (white, for dark badges) are at least 4.5:1 on the background.
       extraConfig = lib.mkAfter ''
-        # ss15: letters like IBM Plex Mono. Kitty needs one line per face, by PostScript name.
-        font_features IosevkaTermNF +ss15
-        font_features IosevkaTermNF-Bold +ss15
-        font_features IosevkaTermNF-Italic +ss15
-        font_features IosevkaTermNF-BoldItalic +ss15
+        # ss15: letters like IBM Plex Mono; zero: slashed 0, where ss15 has a dotted one. Kitty needs one line per face, by PostScript name.
+        font_features IosevkaTermNF +ss15 +zero
+        font_features IosevkaTermNF-Bold +ss15 +zero
+        font_features IosevkaTermNF-Italic +ss15 +zero
+        font_features IosevkaTermNF-BoldItalic +ss15 +zero
 
         background #dfdfdf
         foreground #000000
