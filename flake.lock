@@ -648,14 +648,18 @@
         ]
       },
       "locked": {
-        "lastModified": 1798025649,
-        "narHash": "sha256-b08hsUA3Qr04bBRiPjnntfuaLbPYykRoZZgyT4EVL/w=",
-        "path": "/home/shwki/Documents/rog-strix-g16-control",
-        "type": "path"
+        "lastModified": 1797962031,
+        "narHash": "sha256-bzhVPkiREYTDz2YP5QTQ2CYvFnefTjXyR250QrJItc8=",
+        "ref": "main",
+        "rev": "13cda52dd1133121b644f1de7a3ad64e41fe6335",
+        "revCount": 60,
+        "type": "git",
+        "url": "file:///home/shwki/Documents/rog-strix-g16-control"
       },
       "original": {
-        "path": "/home/shwki/Documents/rog-strix-g16-control",
-        "type": "path"
+        "ref": "main",
+        "type": "git",
+        "url": "file:///home/shwki/Documents/rog-strix-g16-control"
       }
     },
     "root": {

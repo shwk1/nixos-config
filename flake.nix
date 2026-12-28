@@ -75,7 +75,7 @@
 
     # Custom ROG Strix G16 (G614PR) daemon, CLI and ratatui TUI.
     rogd = {
-      url = "path:/home/shwki/Documents/rog-strix-g16-control";
+      url = "git+file:///home/shwki/Documents/rog-strix-g16-control?ref=main";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
