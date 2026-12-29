@@ -16,6 +16,11 @@ let
       "$fontOtf" \
       "$out"
   '';
+
+  # The GRUB console keeps this font: Stylix would take the monospace font of the desktop.
+  grubFont = pkgs.runCommand "grub-departure-mono.pf2" { nativeBuildInputs = [ pkgs.grub2 ]; } ''
+    grub-mkfont -s 10 -o "$out" ${pkgs.nerd-fonts.departure-mono}/share/fonts/opentype/NerdFonts/DepartureMono/DepartureMonoNerdFont-Regular.otf
+  '';
 in
 {
   boot.kernelParams = [
@@ -275,6 +280,7 @@ in
       # Custom Neo-Win98 GRUB2 theme (1920x1200, floating Win98 dialog over wallpaper).
       theme = lib.mkForce grubNeoWin98Theme;
       splashImage = lib.mkForce null;
+      font = lib.mkForce "${grubFont}";
       gfxmodeEfi = "1920x1200";
       memtest86.enable = true;
     };
