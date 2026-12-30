@@ -163,6 +163,7 @@
         gtk-module-unload-unfixed = test ./tests/gtk-module-unload.nix { fixed = false; };
         shikiri-portal = test ./tests/shikiri-portal.nix { };
         polkit-agents = test ./tests/polkit-agents.nix { };
+        shutterd = test ./tests/shutterd.nix { inherit inputs; };
       };
   };
 }
