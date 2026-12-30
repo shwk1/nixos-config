@@ -679,6 +679,7 @@
         "rogd": "rogd",
         "rust-overlay": "rust-overlay",
         "shikiri": "shikiri",
+        "shutter": "shutter",
         "stylix": "stylix",
         "zen-browser": "zen-browser"
       }
@@ -722,6 +723,27 @@
         "ref": "main",
         "type": "git",
         "url": "file:///home/shwki/Documents/tsui"
+      }
+    },
+    "shutter": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798587770,
+        "narHash": "sha256-fXsWfR1wQ5g5yYkwMopUciW16UsO7J6DNdDyy/zuiu0=",
+        "owner": "shwk1",
+        "repo": "shutter",
+        "rev": "c759c73350a4409d4776dae0957782c47566e883",
+        "type": "github"
+      },
+      "original": {
+        "owner": "shwk1",
+        "repo": "shutter",
+        "rev": "c759c73350a4409d4776dae0957782c47566e883",
+        "type": "github"
       }
     },
     "stylix": {

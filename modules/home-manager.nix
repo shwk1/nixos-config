@@ -67,24 +67,6 @@
       Install.WantedBy = [ "default.target" ];
     };
 
-    # --- Shutter wallpaper slideshow (headless, drives Tsui) ---
-    # shortcut: Shutter is not packaged in Nix (like tsui above); runs the repo launcher
-    # (nix develop + uv). Migrate to a flake package/input once Shutter has one.
-    # `shutter cycle` idles while $XDG_RUNTIME_DIR/tsui.sock is absent (Plasma sessions).
-    systemd.user.services.shutter-cycle = {
-      Unit = {
-        Description = "Shutter wallpaper slideshow for Tsui";
-        After = [ "graphical-session.target" ];
-        PartOf = [ "graphical-session.target" ];
-      };
-      Service = {
-        ExecStart = "/home/shwki/Documents/Proyectos/Shutter/shutter.sh cycle";
-        Restart = "on-failure";
-        RestartSec = 10;
-      };
-      Install.WantedBy = [ "graphical-session.target" ];
-    };
-
     # --- Aviso de vmcore ---
     # modules/boot.nix deja /var/crash/ATTENTION cuando un cuelgue produjo un
     # dump; esto lo convierte en una notificación de escritorio al entrar, sin

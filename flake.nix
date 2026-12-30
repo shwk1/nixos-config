@@ -85,6 +85,13 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Shutter: shutterd, the wallpaper slideshow of the shikiri session (own project). Bump is a
+    # deliberate edit of the rev.
+    shutter = {
+      url = "github:shwk1/shutter/c759c73350a4409d4776dae0957782c47566e883";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # Claude Desktop for Linux (official .deb repackaged with FHS + Cowork support).
     # Bumped 2026-12-21: 19.28495.1 -> 19.39161.7.
     claude-desktop = {
